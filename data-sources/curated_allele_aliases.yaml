@@ -672,6 +672,12 @@ Mamu:
   A*26:01: A1*026:01
   B*01: B*001:01
   B*03: B*003:01
+  # ENA U41826 ("Macaca mulatta MHC class I antigen Mamu B*04 mRNA, complete
+  # cds", Boyson et al., J Immunol 1996;156:4656, PMID 8648109) is IPD-MHC
+  # NHP02221 (Mamu-B*004:01:01:01, the sole Mamu-B*004 allele). Overrides
+  # IPD-MHC's off-by-one previous field on NHP02222 (Mamu-B*005:01:01:01N),
+  # which erroneously lists Mamu-B*04 (#341).
+  B*04: B*004:01
   B*08: B*008:01
   B*1001: B*010:01
   B*17: B*017:01

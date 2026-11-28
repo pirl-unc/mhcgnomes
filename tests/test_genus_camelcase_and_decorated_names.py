@@ -19,7 +19,7 @@ from .common import eq_, ok_
         ("SusSp-1*01:01", "Sus sp.", "SLA-1*01:01"),
         ("BosSp-1*007:01", "Bos sp.", "BoLA-1*007:01"),
         ("CanisSp-12*001:01", "Canis sp.", "DLA-12*001:01"),
-        ("FelisSp-E*003:01", "Felis sp.", "FLA-E*003:01"),
+        ("FelisSp-E*003:01", "Felis sp.", "FelisSp-E*003:01"),
         ("OvisSp-DRB1*01:01", "Ovis sp.", "OLA-DRB1*01:01"),
         ("EquusSp-DRA*01:01", "Equus sp.", "ELA-DRA*01:01"),
         ("RattusSp-A1*01:01", "Rattus sp.", "RT1-A1*01:01"),
@@ -144,13 +144,15 @@ def test_decorated_fallback_does_not_fuzzy_match_or_match_common_phrases(bad_que
 
 
 def test_species_children_descendants_and_ancestors():
-    felis = Species.get("FLA")
+    felis = Species.get("Felis sp.")
     feca = Species.get("Feca")
+    eq_(feca, Species.get("FLA"))
     eq_(felis.children, (feca,))
     eq_(felis.descendants, (feca,))
     ok_(felis in feca.ancestors)
     ok_(felis.compatible_with(feca))
-    eq_(parse("FLA-E*003:01", species="Felis catus").to_string(), "Feca-E*003:01")
+    eq_(parse("FelisSp-E*003:01", species="Felis catus").to_string(), "FLA-E*003:01")
+    eq_(parse("Feca-E*003:01").to_string(), "FLA-E*003:01")
 
     bos = Species.get("BoLA")
     bota = Species.get("Bota")

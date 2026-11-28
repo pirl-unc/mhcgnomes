@@ -1055,7 +1055,7 @@ class Species(Result):
 
     @property
     def is_cat(self):
-        return self.prefix in {"FLA", "Feca"}
+        return self.prefix in {"FLA", "Feca", "FelisSp"}
 
     @property
     def is_pig(self):
