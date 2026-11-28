@@ -2173,7 +2173,10 @@ class Parser:
         raw_string = token.raw_string
 
         standard_result = parse_standard_allele_format(
-            seq, raw_string=raw_string, default_species=default_species
+            seq,
+            raw_string=raw_string,
+            default_species=default_species,
+            use_allele_aliases=self.use_allele_aliases,
         )
 
         if standard_result:

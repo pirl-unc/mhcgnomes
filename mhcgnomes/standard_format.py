@@ -29,7 +29,10 @@ _standard_allele_regex = re.compile(_standard_allele_regex_str)
 
 
 def parse_standard_allele_format(
-    seq: str, raw_string: str | None = None, default_species: str | Species | None = None
+    seq: str,
+    raw_string: str | None = None,
+    default_species: str | Species | None = None,
+    use_allele_aliases: bool = False,
 ):
     """
     Parse alleles which are in a standard format, such as::
@@ -114,4 +117,19 @@ def parse_standard_allele_format(
     if raw_string is None:
         raw_string = seq
 
-    return Allele.get_with_gene(gene, allele_fields, annotations=annotations, raw_string=raw_string)
+    # Preserve written allele fields (e.g. "04" before width-3 padding to "004"
+    # on Mamu-B) when alias resolution is enabled and an exact alias matches,
+    # mirroring Parser.parse_allele_with_gene (#344).
+    written_name = ":".join(allele_fields) + "".join(annotations)
+    normalize_fields = not (
+        use_allele_aliases
+        and species.get_allele_alias(gene_name=gene.name, allele_name=written_name) is not None
+    )
+
+    return Allele.get_with_gene(
+        gene,
+        allele_fields,
+        annotations=annotations,
+        raw_string=raw_string,
+        normalize_fields=normalize_fields,
+    )
