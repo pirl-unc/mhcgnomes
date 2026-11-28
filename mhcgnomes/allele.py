@@ -509,7 +509,7 @@ class Allele(ResultWithGene):
 
     def copy_with_extra_mutations(self, mutations):
         new_mutations = tuple(self.mutations) + tuple(mutations)
-        return self.copy(mutations=new_mutations)
+        return self.copy(mutations=new_mutations, normalize_fields=False)
 
     @property
     def is_mutant(self):
