@@ -9150,16 +9150,26 @@ Mamu:
   "A*04": "A1*004:01:01"
   # IPD-MHC-3.17.0.0.xml NHP01867
   "A*0505": "A2*05:05:01"
-  # IPD-MHC-3.17.0.0.xml NHP01869
-  "A*0506": "A2*05:07:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01870
-  "A*0507": "A2*05:09"
-  # IPD-MHC-3.17.0.0.xml NHP01871
-  "A*0509": "A2*05:10:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01872
-  "A*0510": "A2*05:11:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01874
-  "A*0511": "A1*007:03:01:01"
+  # curated_allele_aliases.yaml
+  "A*0506": "A2*05:06"
+  # curated_allele_aliases.yaml
+  "A*0507": "A2*05:07"
+  # curated_allele_aliases.yaml
+  "A*0509": "A2*05:09"
+  # curated_allele_aliases.yaml
+  "A*0510": "A2*05:10"
+  # curated_allele_aliases.yaml
+  "A*0511": "A2*05:11"
+  # curated_allele_aliases.yaml
+  "A*05:06": "A2*05:06"
+  # curated_allele_aliases.yaml
+  "A*05:07": "A2*05:07"
+  # curated_allele_aliases.yaml
+  "A*05:09": "A2*05:09"
+  # curated_allele_aliases.yaml
+  "A*05:10": "A2*05:10"
+  # curated_allele_aliases.yaml
+  "A*05:11": "A2*05:11"
   # curated_allele_aliases.yaml
   "A*06": "A1*006:01"
   # curated_allele_aliases.yaml
@@ -9186,10 +9196,14 @@ Mamu:
   "A*11": "A1*011:01"
   # curated_allele_aliases.yaml
   "A*12": "A1*012:01"
-  # IPD-MHC-3.17.0.0.xml NHP01878
-  "A*1305": "A3*13:06:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01879
-  "A*1306": "A1*016:01:01:01"
+  # curated_allele_aliases.yaml
+  "A*1305": "A3*13:05"
+  # curated_allele_aliases.yaml
+  "A*1306": "A3*13:06"
+  # curated_allele_aliases.yaml
+  "A*13:05": "A3*13:05"
+  # curated_allele_aliases.yaml
+  "A*13:06": "A3*13:06"
   # curated_allele_aliases.yaml
   "A*1602": "A1*016:01"
   # curated_allele_aliases.yaml
@@ -9208,8 +9222,6 @@ Mamu:
   "A*22:01": "A1*022:01"
   # curated_allele_aliases.yaml
   "A*23": "A1*023:01"
-  # IPD-MHC-3.17.0.0.xml NHP01883
-  "A*24": "A1*025:01:01:01"
   # curated_allele_aliases.yaml
   "A*25": "A1*025:01"
   # curated_allele_aliases.yaml
@@ -9540,12 +9552,10 @@ Mamu:
   "B*01901": "B*019:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP03669
   "B*019:01:02": "B*019:01:02Sp"
-  # IPD-MHC-3.17.0.0.xml NHP02169
-  "B*02": "B*003:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02252
   "B*02001": "B*068:06"
-  # IPD-MHC-3.17.0.0.xml NHP02253
-  "B*020:01": "B*021:01"
+  # curated_allele_aliases.yaml
+  "B*020:01": "B*068:06"
   # IPD-MHC-3.17.0.0.xml NHP02256
   "B*02201": "B*022:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02257
@@ -9558,8 +9568,8 @@ Mamu:
   "B*02601": "B*057:05:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02414
   "B*02602": "B*057:06:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02260
-  "B*026:01": "B*027:01:01:01"
+  # curated_allele_aliases.yaml
+  "B*026:01": "B*057:05:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02260
   "B*02701": "B*027:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP01978
@@ -9614,6 +9624,8 @@ Mamu:
   "B*04001": "B*015:04:01:01"
   # IPD-MHC-3.17.0.0.xml NHP01238
   "B*04002": "B*015:05:01:01"
+  # curated_allele_aliases.yaml
+  "B*040:01": "B*015:04:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02278
   "B*04101": "B*041:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02279
@@ -9662,8 +9674,6 @@ Mamu:
   "B*04801": "B*048:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02291
   "B*04901": "B*049:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02223
-  "B*05": "B*006:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02292
   "B*05002": "B*050:02:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02231
@@ -9698,16 +9708,12 @@ Mamu:
   "B*05802": "B*058:02:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02300
   "B*05901": "B*013:03:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02224
-  "B*06": "B*007:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02188
   "B*06001": "B*060:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02301
   "B*06002": "B*060:02:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02416
   "B*06003": "B*060:03:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02171
-  "B*0602": "B*007:02:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02302
   "B*06101": "B*061:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02303
@@ -9744,16 +9750,10 @@ Mamu:
   "B*06903": "B*069:03:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02167
   "B*06904": "B*069:04:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02188
-  "B*07": "B*060:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02317
   "B*07001": "B*070:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02318
   "B*07002": "B*070:02:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01237
-  "B*0702": "B*007:03:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02250
-  "B*0703": "B*019:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02319
   "B*07101": "B*071:01:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02320
@@ -9841,103 +9841,25 @@ Mamu:
   # IPD-MHC-3.17.0.0.xml NHP10525
   "B*188:02:01:02": "B*188:02:01:02N"
   # IPD-MHC-3.17.0.0.xml NHP02252
-  "B*19": "B*068:06"
-  # IPD-MHC-3.17.0.0.xml NHP02252
   "B*20": "B*068:06"
-  # IPD-MHC-3.17.0.0.xml NHP02256
-  "B*21": "B*022:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01233
-  "B*22": "B*024:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02259
-  "B*24": "B*057:05:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02259
   "B*26": "B*057:05:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02262
-  "B*27": "B*028:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02266
-  "B*28": "B*029:01:02:01"
-  # IPD-MHC-3.17.0.0.xml NHP02148
-  "B*29012": "B*030:02:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02274
-  "B*3002": "B*036:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02175
-  "B*3601": "B*036:02:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02275
-  "B*3602": "B*037:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02276
-  "B*37": "B*038:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01234
-  "B*38": "B*039:01:01:01"
   # curated_allele_aliases.yaml
   "B*39": "B*039:01"
   # curated_allele_aliases.yaml
   "B*39:01": "B*039:01"
   # IPD-MHC-3.17.0.0.xml NHP02277
   "B*40": "B*015:04:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02278
-  "B*4001": "B*041:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01235
-  "B*41": "B*043:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02280
-  "B*43": "B*044:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02284
-  "B*44": "B*045:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02285
-  "B*4501": "B*045:02:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01975
-  "B*4502": "B*046:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02286
-  "B*46": "B*047:01:01:01"
+  # curated_allele_aliases.yaml
+  "B*4001": "B*015:04:01:01"
   # IPD-MHC-3.17.0.0.xml NHP02286
   "B*47": "B*047:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02287
-  "B*4701": "B*047:02"
-  # IPD-MHC-3.17.0.0.xml NHP02290
-  "B*4702": "B*048:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02291
-  "B*48": "B*049:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02292
-  "B*49": "B*050:02:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02293
-  "B*5002": "B*053:01"
   # curated_allele_aliases.yaml
   "B*52": "B*052:01"
-  # IPD-MHC-3.17.0.0.xml NHP02294
-  "B*5301": "B*053:02:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02295
-  "B*5302": "B*054:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02296
-  "B*54": "B*055:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02298
-  "B*55": "B*057:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02299
-  "B*57": "B*058:02:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02301
-  "B*5802": "B*060:02:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02302
-  "B*6002": "B*061:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02305
-  "B*61": "B*063:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02306
-  "B*63": "B*064:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02307
-  "B*64": "B*065:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02174
-  "B*65": "B*066:01:01:01"
   # curated_allele_aliases.yaml
   "B*66": "B*066:01"
   # curated_allele_aliases.yaml
   "B*6601": "B*066:01"
-  # IPD-MHC-3.17.0.0.xml NHP02311
-  "B*67": "B*068:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01236
-  "B*68": "B*069:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02317
-  "B*69": "B*070:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP02319
-  "B*70": "B*071:01:01:01"
-  # IPD-MHC-3.17.0.0.xml NHP01866
-  "B*71": "A1*002:01:01:01"
   # curated_allele_aliases.yaml
   "B*8301": "B*083:01"
   # curated_allele_aliases.yaml

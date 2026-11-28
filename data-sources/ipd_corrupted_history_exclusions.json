@@ -1,0 +1,854 @@
+[
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01224",
+    "name": "Mamu-A1*026:01:01:01",
+    "corrupted_previous": "A*25",
+    "embl_accessions": [
+      "EF580136",
+      "AJ542578"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01233",
+    "name": "Mamu-B*024:01:01:01",
+    "corrupted_previous": "B*22",
+    "embl_accessions": [
+      "EF580145",
+      "AJ556881"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01234",
+    "name": "Mamu-B*039:01:01:01",
+    "corrupted_previous": "B*38",
+    "embl_accessions": [
+      "EF580146",
+      "AJ556890"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01235",
+    "name": "Mamu-B*043:01:01:01",
+    "corrupted_previous": "B*41",
+    "embl_accessions": [
+      "EF580147",
+      "AJ556893"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01236",
+    "name": "Mamu-B*069:01:01:01",
+    "corrupted_previous": "B*68",
+    "embl_accessions": [
+      "EF580148",
+      "AJ844601"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01237",
+    "name": "Mamu-B*007:03:01:01",
+    "corrupted_previous": "B*0702",
+    "embl_accessions": [
+      "EF580149",
+      "EU682528"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01866",
+    "name": "Mamu-A1*002:01:01:01",
+    "corrupted_previous": "B*71",
+    "embl_accessions": [
+      "AJ539308",
+      "U50837"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01869",
+    "name": "Mamu-A2*05:07:01:01",
+    "corrupted_previous": "A*0506",
+    "embl_accessions": [
+      "AJ551317",
+      "LT908839"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01870",
+    "name": "Mamu-A2*05:09",
+    "corrupted_previous": "A*0507",
+    "embl_accessions": [
+      "AJ551318"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01871",
+    "name": "Mamu-A2*05:10:01:01",
+    "corrupted_previous": "A*0509",
+    "embl_accessions": [
+      "AJ551319",
+      "LN899644"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01872",
+    "name": "Mamu-A2*05:11:01:01",
+    "corrupted_previous": "A*0510",
+    "embl_accessions": [
+      "AJ551320",
+      "LR989620"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01874",
+    "name": "Mamu-A1*007:03:01:01",
+    "corrupted_previous": "A*0511",
+    "embl_accessions": [
+      "AJ542568",
+      "OZ407563"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01877",
+    "name": "Mamu-A3*13:05",
+    "corrupted_previous": "A*0703",
+    "embl_accessions": [
+      "AJ551321",
+      "LT908842"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01878",
+    "name": "Mamu-A3*13:06:01:01",
+    "corrupted_previous": "A*1305",
+    "embl_accessions": [
+      "AJ542570",
+      "LT908843"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01879",
+    "name": "Mamu-A1*016:01:01:01",
+    "corrupted_previous": "A*1306",
+    "embl_accessions": [
+      "AJ542572",
+      "LN899629"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01880",
+    "name": "Mamu-A1*019:01:01:01",
+    "corrupted_previous": "A*1602",
+    "embl_accessions": [
+      "AJ542573",
+      "LT707754"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01881",
+    "name": "Mamu-A1*003:06:01:01",
+    "corrupted_previous": "A*19",
+    "embl_accessions": [
+      "AJ542574",
+      "LN899625"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01882",
+    "name": "Mamu-A1*023:01:01:01",
+    "corrupted_previous": "A*21",
+    "embl_accessions": [
+      "AJ542575",
+      "LN899632"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01883",
+    "name": "Mamu-A1*025:01:01:01",
+    "corrupted_previous": "A*24",
+    "embl_accessions": [
+      "AJ542577",
+      "LR699575"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01884",
+    "name": "Mamu-A1*011:01:01:01",
+    "corrupted_previous": "A*08",
+    "embl_accessions": [
+      "AJ542579",
+      "AF199357"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01884",
+    "name": "Mamu-A1*011:01:01:01",
+    "corrupted_previous": "A*26",
+    "embl_accessions": [
+      "AJ542579",
+      "AF199357"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01885",
+    "name": "Mamu-A1*028:01:01:01",
+    "corrupted_previous": "A*27",
+    "embl_accessions": [
+      "AJ542580",
+      "LN899633"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01886",
+    "name": "Mamu-A2*24:01:01:01",
+    "corrupted_previous": "A*23",
+    "embl_accessions": [
+      "AJ542576",
+      "LN899653"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01889",
+    "name": "Mamu-A1*003:01:01",
+    "corrupted_previous": "A*02",
+    "embl_accessions": [
+      "U41379"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01890",
+    "name": "Mamu-A1*004:01:01:01",
+    "corrupted_previous": "A*03",
+    "embl_accessions": [
+      "U41380",
+      "FN396407"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01894",
+    "name": "Mamu-A1*006:01:01:01",
+    "corrupted_previous": "A*04",
+    "embl_accessions": [
+      "U41834",
+      "OZ407562"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01897",
+    "name": "Mamu-A1*012:01:01:01",
+    "corrupted_previous": "A*11",
+    "embl_accessions": [
+      "AF157398",
+      "LR701152"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01903",
+    "name": "Mamu-A1*008:01:01:01",
+    "corrupted_previous": "A*06",
+    "embl_accessions": [
+      "AF243179",
+      "LN899628"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP01975",
+    "name": "Mamu-B*046:01:01",
+    "corrupted_previous": "B*4502",
+    "embl_accessions": [
+      "EU305649",
+      "AJ556897"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02148",
+    "name": "Mamu-B*030:02:01:01",
+    "corrupted_previous": "B*29012",
+    "embl_accessions": [
+      "EU589241",
+      "AJ556885"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02169",
+    "name": "Mamu-B*003:01:01:01",
+    "corrupted_previous": "B*02",
+    "embl_accessions": [
+      "EU682521",
+      "U41825"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02171",
+    "name": "Mamu-B*007:02:01:01",
+    "corrupted_previous": "B*0602",
+    "embl_accessions": [
+      "EU682523",
+      "AJ556875"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02174",
+    "name": "Mamu-B*066:01:01:01",
+    "corrupted_previous": "B*65",
+    "embl_accessions": [
+      "EU682526",
+      "AJ844597"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02175",
+    "name": "Mamu-B*036:02:01:01",
+    "corrupted_previous": "B*3601",
+    "embl_accessions": [
+      "EU682527",
+      "AJ556887"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02188",
+    "name": "Mamu-B*060:01:01:01",
+    "corrupted_previous": "B*07",
+    "embl_accessions": [
+      "EU669870",
+      "LR721713"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02219",
+    "name": "Mamu-B*001:01:01:01",
+    "corrupted_previous": "A*12",
+    "embl_accessions": [
+      "U42837",
+      "LM608035"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02220",
+    "name": "Mamu-B*002:01:01:01",
+    "corrupted_previous": "B*01",
+    "embl_accessions": [
+      "U41833",
+      "LN851852"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02221",
+    "name": "Mamu-B*004:01:01:01",
+    "corrupted_previous": "B*03",
+    "embl_accessions": [
+      "U41826",
+      "LM608021"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02222",
+    "name": "Mamu-B*005:01:01:01N",
+    "corrupted_previous": "B*04",
+    "embl_accessions": [
+      "U41827",
+      "GQ902077"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02223",
+    "name": "Mamu-B*006:01:01:01",
+    "corrupted_previous": "B*05",
+    "embl_accessions": [
+      "U41828",
+      "LN899670"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02224",
+    "name": "Mamu-B*007:01:01:01",
+    "corrupted_previous": "B*06",
+    "embl_accessions": [
+      "U41829",
+      "LR723114"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02242",
+    "name": "Mamu-B*006:02:01:01",
+    "corrupted_previous": "A*28",
+    "embl_accessions": [
+      "AJ844596",
+      "LT908845"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02250",
+    "name": "Mamu-B*019:01:01:01",
+    "corrupted_previous": "B*0703",
+    "embl_accessions": [
+      "AJ556877",
+      "KF855166"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02252",
+    "name": "Mamu-B*068:06",
+    "corrupted_previous": "B*19",
+    "embl_accessions": [
+      "AJ556878"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02253",
+    "name": "Mamu-B*021:01",
+    "corrupted_previous": "B*020:01",
+    "embl_accessions": [
+      "AJ556879",
+      "GQ387657"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02256",
+    "name": "Mamu-B*022:01:01:01",
+    "corrupted_previous": "B*21",
+    "embl_accessions": [
+      "AJ556880",
+      "LN899675"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02259",
+    "name": "Mamu-B*057:05:01:01",
+    "corrupted_previous": "B*24",
+    "embl_accessions": [
+      "AJ844602",
+      "LR723185"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02260",
+    "name": "Mamu-B*027:01:01:01",
+    "corrupted_previous": "B*026:01",
+    "embl_accessions": [
+      "AJ556882",
+      "LR723130"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02262",
+    "name": "Mamu-B*028:01:01:01",
+    "corrupted_previous": "B*27",
+    "embl_accessions": [
+      "AJ556883",
+      "LT908847"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02266",
+    "name": "Mamu-B*029:01:02:01",
+    "corrupted_previous": "B*28",
+    "embl_accessions": [
+      "AJ556884",
+      "LN899677"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02274",
+    "name": "Mamu-B*036:01:01:01",
+    "corrupted_previous": "B*3002",
+    "embl_accessions": [
+      "AJ556886",
+      "LM608038"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02275",
+    "name": "Mamu-B*037:01:01:01",
+    "corrupted_previous": "B*3602",
+    "embl_accessions": [
+      "AJ556888",
+      "GU080239"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02276",
+    "name": "Mamu-B*038:01:01:01",
+    "corrupted_previous": "B*37",
+    "embl_accessions": [
+      "AJ556889",
+      "LN899681"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02277",
+    "name": "Mamu-B*015:04:01:01",
+    "corrupted_previous": "B*39",
+    "embl_accessions": [
+      "AJ556891",
+      "AB535751"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02278",
+    "name": "Mamu-B*041:01:01:01",
+    "corrupted_previous": "B*4001",
+    "embl_accessions": [
+      "AJ556892",
+      "LN899682"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02280",
+    "name": "Mamu-B*044:01:01:01",
+    "corrupted_previous": "B*43",
+    "embl_accessions": [
+      "AJ556894",
+      "LM608046"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02284",
+    "name": "Mamu-B*045:01:01:01",
+    "corrupted_previous": "B*44",
+    "embl_accessions": [
+      "AJ556895",
+      "OZ407594"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02285",
+    "name": "Mamu-B*045:02:01:01",
+    "corrupted_previous": "B*4501",
+    "embl_accessions": [
+      "AJ556896",
+      "JX442258"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02286",
+    "name": "Mamu-B*047:01:01:01",
+    "corrupted_previous": "B*46",
+    "embl_accessions": [
+      "AJ556898",
+      "LN899688"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02287",
+    "name": "Mamu-B*047:02",
+    "corrupted_previous": "B*4701",
+    "embl_accessions": [
+      "AJ556899"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02290",
+    "name": "Mamu-B*048:01:01:01",
+    "corrupted_previous": "B*4702",
+    "embl_accessions": [
+      "AJ556900",
+      "LN899689"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02291",
+    "name": "Mamu-B*049:01:01:01",
+    "corrupted_previous": "B*48",
+    "embl_accessions": [
+      "AJ844603",
+      "LN899690"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02292",
+    "name": "Mamu-B*050:02:01:01",
+    "corrupted_previous": "B*49",
+    "embl_accessions": [
+      "FN396411",
+      "LM608048"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02293",
+    "name": "Mamu-B*053:01",
+    "corrupted_previous": "B*5002",
+    "embl_accessions": [
+      "AJ556901"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02294",
+    "name": "Mamu-B*053:02:01:01",
+    "corrupted_previous": "B*5301",
+    "embl_accessions": [
+      "AJ844604",
+      "LN899694"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02295",
+    "name": "Mamu-B*054:01:01:01",
+    "corrupted_previous": "B*5302",
+    "embl_accessions": [
+      "AJ556902",
+      "LR723177"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02296",
+    "name": "Mamu-B*055:01:01:01",
+    "corrupted_previous": "B*54",
+    "embl_accessions": [
+      "AJ556903",
+      "LN899697"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02298",
+    "name": "Mamu-B*057:01:01:01",
+    "corrupted_previous": "B*55",
+    "embl_accessions": [
+      "AJ844605",
+      "LR723184"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02299",
+    "name": "Mamu-B*058:02:01:01",
+    "corrupted_previous": "B*57",
+    "embl_accessions": [
+      "AJ556904",
+      "LN899699"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02301",
+    "name": "Mamu-B*060:02:01:01",
+    "corrupted_previous": "B*5802",
+    "embl_accessions": [
+      "AJ556905",
+      "LN899700"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02302",
+    "name": "Mamu-B*061:01:01:01",
+    "corrupted_previous": "B*6002",
+    "embl_accessions": [
+      "AJ556906",
+      "LT908854"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02305",
+    "name": "Mamu-B*063:01:01",
+    "corrupted_previous": "B*61",
+    "embl_accessions": [
+      "AJ556907"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02306",
+    "name": "Mamu-B*064:01:01:01",
+    "corrupted_previous": "B*63",
+    "embl_accessions": [
+      "AJ556908",
+      "LT707758"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02307",
+    "name": "Mamu-B*065:01:01:01",
+    "corrupted_previous": "B*64",
+    "embl_accessions": [
+      "AJ620416",
+      "KF855189"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02309",
+    "name": "Mamu-B*067:01:01:01",
+    "corrupted_previous": "B*66",
+    "embl_accessions": [
+      "AJ844598",
+      "KF791287"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02311",
+    "name": "Mamu-B*068:01:01:01",
+    "corrupted_previous": "B*67",
+    "embl_accessions": [
+      "AJ844599",
+      "KF791288"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02317",
+    "name": "Mamu-B*070:01:01:01",
+    "corrupted_previous": "B*69",
+    "embl_accessions": [
+      "AJ844600",
+      "LN899708"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  },
+  {
+    "source": "IPD-MHC-3.17.0.0.xml",
+    "accession": "NHP02319",
+    "name": "Mamu-B*071:01:01:01",
+    "corrupted_previous": "B*70",
+    "embl_accessions": [
+      "AJ849330",
+      "LT707759"
+    ],
+    "reason": "IPD-MHC upstream off-by-one row shift in legacy Mamu-A/Mamu-B previous-name import (#216, #342)"
+  }
+]

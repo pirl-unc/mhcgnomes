@@ -124,6 +124,63 @@ def partition_ipd_records(records):
     return eligible, excluded
 
 
+def filter_corrupted_ipd_history(records):
+    """Return ``(cleaned_records, excluded_history_edges)`` removing curated bad IPD history.
+
+    Removes exact source-backed corrupted ``(source, accession, previous_name)``
+    edges documented in ``data-sources/ipd_corrupted_history_exclusions.json``
+    (e.g. IPD-MHC's upstream off-by-one shift in legacy Mamu-A/Mamu-B previous
+    names, #216 / #342). Raises ValueError on name mismatch so upstream updates
+    cannot silently drift.
+    """
+    exclusions = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "data-sources"
+            / "ipd_corrupted_history_exclusions.json"
+        ).read_text(encoding="utf-8")
+    )
+    by_identity = defaultdict(list)
+    for row in exclusions:
+        by_identity[(row["source"], row["accession"])].append(row)
+
+    cleaned = []
+    excluded_edges = []
+    for record in records:
+        entries = by_identity.get((record.source, record.accession))
+        if not entries:
+            cleaned.append(record)
+            continue
+        name = f"{record.species}-{record.current}"
+        bad_keys = set()
+        for entry in entries:
+            if entry["name"] != name:
+                raise ValueError(
+                    f"Corrupted-history exclusion name mismatch for {record.accession}: "
+                    f"{name} != {entry['name']}"
+                )
+            bad_keys.add(alias_key(entry["corrupted_previous"]))
+        kept_previous = []
+        for old in record.previous:
+            if alias_key(old) in bad_keys:
+                matched = next(
+                    e for e in entries if alias_key(e["corrupted_previous"]) == alias_key(old)
+                )
+                excluded_edges.append(matched)
+            else:
+                kept_previous.append(old)
+        cleaned.append(
+            RegistryRecord(
+                record.species,
+                record.accession,
+                record.current,
+                tuple(kept_previous),
+                record.source,
+            )
+        )
+    return cleaned, excluded_edges
+
+
 def registry_identity_rows(excluded, records=()):
     """Build deterministic runtime identity rows from annotated IPD exclusions.
 
@@ -424,6 +481,7 @@ def main(args_list=None):
     parser.add_argument("--registry-identities-output")
     args = parser.parse_args(args_list)
     records, candidates, coverage, unresolved, excluded_records = [], [], {}, {}, []
+    excluded_corrupted_history = []
     name_records = []
     for paths, reader in [
         (args.xml_input_file, read_ipd_xml),
@@ -434,11 +492,15 @@ def main(args_list=None):
             # A retained abandoned record still owns its latest designation.
             # Do not let another accession's history silently repurpose it.
             name_records.extend(rows)
+            alias_rows = rows
+            if reader is read_ipd_xml:
+                alias_rows, bad_edges = filter_corrupted_ipd_history(rows)
+                excluded_corrupted_history.extend(bad_edges)
             # Abandonment changes status, not ownership of documented names.
             # Keep historical redirects usable with species context as before.
             candidates.extend(
                 AliasCandidate(r.species, old, r.current, r.source, r.accession)
-                for r in rows
+                for r in alias_rows
                 for old in r.previous
             )
             source_records = len(rows)
@@ -463,6 +525,7 @@ def main(args_list=None):
     aliases, provenance, audit = resolve_aliases(name_records, candidates)
     audit["coverage"] = coverage
     audit["excluded_records"] = excluded_records
+    audit["excluded_corrupted_history"] = excluded_corrupted_history
     audit["unresolved_deletions"] = unresolved
     if args.registry_identities_output:
         Path(args.registry_identities_output).write_text(
