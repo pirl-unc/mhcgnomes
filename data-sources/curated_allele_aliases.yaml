@@ -690,6 +690,31 @@ Mamu:
   # "Mamu-B8701  Mamu-B*08701" in NetMHC's file. This row had ended up under
   # Saha (Tasmanian devil, which has no B locus) when that section was inserted
   # above it, so it was looked up for the wrong species (#216).
+  # Otting et al. 2005 (PMID 15665097) legacy Mamu-A*05xx / Mamu-A*13xx
+  # designations, verified verbatim against ENA AJ551316-AJ551321 and AJ542570.
+  # IPD-MHC's previous field shifted each of these down by one row (#342).
+  A*0506: A2*05:06
+  A*05:06: A2*05:06
+  A*0507: A2*05:07
+  A*05:07: A2*05:07
+  A*0509: A2*05:09
+  A*05:09: A2*05:09
+  A*0510: A2*05:10
+  A*05:10: A2*05:10
+  A*0511: A2*05:11
+  A*05:11: A2*05:11
+  A*1305: A3*13:05
+  A*13:05: A3*13:05
+  A*1306: A3*13:06
+  A*13:06: A3*13:06
+  # Genuine IPD-MHC Mamu-B renames whose colon/4-digit forms were shadowed by
+  # IPD-MHC's upstream off-by-one shift onto the adjacent accession (#342):
+  # NHP02252 (AJ556878, B*02001 -> B*068:06), NHP02259 (AJ844602, B*02601 ->
+  # B*057:05:01:01), NHP02277 (AJ556891, B*04001 -> B*015:04:01:01).
+  B*020:01: B*068:06
+  B*026:01: B*057:05:01:01
+  B*040:01: B*015:04:01:01
+  B*4001: B*015:04:01:01
   B*8701: B*087:01
 
 ####################################################
