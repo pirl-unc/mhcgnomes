@@ -1135,13 +1135,8 @@ Canis mesomelas:
 #
 ############################
 Felis sp.:
-  # prefix source: designated -- PMID 2492667 (Winkler et al., PNAS 1989;86:943)
-  # is titled "Genetic characterization of FLA, the cat major histocompatibility
-  # complex" and writes "the major histocompatibility complex (MHC) of the
-  # domestic cat (termed FLA)".
-  prefix source: designated
-  prefix: FLA
-  name: Cat
+  prefix: FelisSp
+  name: Felis
   genes:
     Ia:
       - E
@@ -1173,12 +1168,19 @@ Felis sp.:
         - DMB
 Felis catus:
   parent: Felis sp.
-  # prefix source: designated -- PMID 9058818 (Yuhki & O'Brien, J Immunol
-  # 1997;158:2822) reports "limited variation in the domestic cat Feca-DRA
-  # gene ... but abundant variation in the Feca-DRB gene".
+  # prefix source: designated -- PMID 2492667 (Winkler et al., PNAS 1989;86:943)
+  # is titled "Genetic characterization of FLA, the cat major histocompatibility
+  # complex" and writes "the major histocompatibility complex (MHC) of the
+  # domestic cat (termed FLA)"; Okano et al. (Front Genet 2020, PMC7375346) uses
+  # FLA-* for Felis catus; PMID 9058818 (Yuhki & O'Brien, J Immunol 1997;158:2822)
+  # reports "Feca-DRA" and "Feca-DRB" for the same domestic cat species (#341).
   prefix source: designated
-  prefix: Feca
-  name: Domestic cat
+  prefix: FLA
+  other prefixes:
+    - Feca
+  name:
+    - Cat
+    - Domestic cat
 ############################
 #
 # Fish

@@ -2114,6 +2114,15 @@
       "species": "Mamu"
     },
     {
+      "accession": "NHP02222",
+      "curated": false,
+      "new": "B*005:01:01:01N",
+      "old": "B*04",
+      "reason": "curated_precedence",
+      "source": "IPD-MHC-3.17.0.0.xml",
+      "species": "Mamu"
+    },
+    {
       "accession": "NHP02225",
       "curated": false,
       "new": "B*008:01:01:01",
@@ -13242,16 +13251,16 @@
       "unchanged_or_unsupported": 2
     },
     "IPD-MHC-3.17.0.0.xml": {
-      "accepted": 3198,
+      "accepted": 3197,
       "ambiguous": 2,
       "candidates": 7753,
       "current_name_preserved": 80,
-      "superseded": 263,
+      "superseded": 264,
       "unchanged_or_unsupported": 4210
     },
     "curated_allele_aliases.yaml": {
-      "accepted": 587,
-      "candidates": 597,
+      "accepted": 588,
+      "candidates": 598,
       "current_name_preserved": 8,
       "unchanged_or_unsupported": 2
     }

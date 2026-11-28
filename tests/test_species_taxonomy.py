@@ -112,5 +112,9 @@ def test_parsed_result_exposes_species_taxid_and_clade():
     eq_(allele.species.clade, "human")
 
     cat = parse("FLA-E*003:01")
-    eq_(cat.species.ncbi_taxid, 9682)
+    eq_(cat.species.ncbi_taxid, 9685)
     eq_(cat.species.clade, "carnivore")
+
+    felis_genus = parse("FelisSp-E*003:01")
+    eq_(felis_genus.species.ncbi_taxid, 9682)
+    eq_(felis_genus.species.clade, "carnivore")
