@@ -2655,6 +2655,14 @@ Bos taurus:
   name: Cow
 Bos indicus:
   parent: Bos sp.
+  # prefix source: designated -- 18 official IPD-MHC BoLA accessions
+  # (BOLA03166, BOLA03167, BOLA03170, BOLA03195, BOLA03201-BOLA03203,
+  # BOLA07777-BOLA07786, BOLA07803) were officially designated with Boin-*
+  # names (e.g. Boin-3*00101, Boin-DRB3*0903) on 2016-09-05 / 2016-11-03 in
+  # IPD-MHC (https://www.ebi.ac.uk/ipd/mhc/allele/?accession=BOLA03166 ,
+  # IPD-MHC-3.17.0.0.xml) prior to the 2017-12-04 consolidation of Bota-* and
+  # Boin-* under BoLA-*.
+  prefix source: designated
   prefix: Boin
   name: Zebu
 Bos frontalis:
@@ -4858,6 +4866,9 @@ Strix nebulosa:
 Strix occidentalis caurina:
   parent: Strigidae sp.
   name: Northern spotted owl
+  # prefix source: generated -- package-minted 4+3+4 trinomial abbreviation;
+  # derive_prefix_provenance() only checks the 2-word binomial alias emitter.
+  prefix source: generated
   prefix: StriOccCaur
   other prefixes:
     - Stoc
@@ -4952,6 +4963,12 @@ Alouatta pigra:
         - DRA
         - DRB
 Aotus sp.:
+  # prefix source: designated -- PMID 1544326 (Ma NS, Cytogenet Cell Genet
+  # 1992;59:288-9, "Regional localization of the owl monkey MYB and OMLA gene
+  # loci") maps the owl monkey MHC locus under the symbol OMLA on chromosome 9q
+  # (homolog of human chr 6). Replaced by two-plus-two codes (Aona, Aotr, ...)
+  # in IPD-MHC NHP.
+  prefix source: designated
   prefix: OmLA
   parent: NHP
   name:
@@ -5596,6 +5613,14 @@ Macaca leonina:
 # even fewer sequence differences between the gene copies.
 Macaca sp.:
   parent: NHP
+  # prefix source: designated -- historical pre-Klein-1990 macaque/rhesus MHC
+  # prefix attested in peer-reviewed primary literature: PMID 6573428 (Giphart
+  # et al., J Immunogenet 1983;10:45-53, naming "RhLA-DR"), PMID 6461947
+  # (Jonker et al., Tissue Antigens 1982;19:60-8, naming "RhLA-D" and
+  # "RhLA-DR"), and PMID 2574158 (Bontrop et al., Immunogenetics 1989;30:432-9,
+  # comparing "HLA-, ChLA-, and RhLA-DQ"). Replaced by two-plus-two codes
+  # (Mamu, Mafa, ...) in IPD-MHC NHP.
+  prefix source: designated
   prefix: RhLA
   name: Macaque
   genes:
@@ -5798,6 +5823,12 @@ Papio papio:
         - DQA1
 Pan sp.:
   parent: NHP
+  # prefix source: designated -- historical pre-Klein-1990 chimpanzee MHC
+  # prefix attested in peer-reviewed primary literature: PMID 694913 (Balner et
+  # al., Tissue Antigens 1978;12:1-18, naming the A and B loci of "ChLA") and
+  # PMID 2574158 (Bontrop et al., Immunogenetics 1989;30:432-9, comparing
+  # "HLA-, ChLA-, and RhLA-DQ"). Replaced by Patr/Papa in IPD-MHC NHP.
+  prefix source: designated
   prefix: ChLA
   name: Chimpanzee
   genes:

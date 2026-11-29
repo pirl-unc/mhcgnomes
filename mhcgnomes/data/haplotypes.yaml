@@ -22,14 +22,19 @@
 # question in #143; #139 removed the key that asserted it with nothing behind
 # it.
 #
-# Contents. The nine high-resolution class I haplotypes below are the ones
-# designated by the SLA Nomenclature Committee, as tabulated under "Known
-# haplotypes" in Table 2 of Bækbo et al. 2017
-# (https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5472656/), whose columns run
-# Hp- | SLA-1 | SLA-3 | SLA-2. The same table's second half proposes
-# haplotypes A.0 through Z.0 from that study alone; those are the authors'
-# suggestions rather than committee designations, and several rest on
-# unnamed sequences (NS#5, HB01), so they are deliberately not listed here.
+# Contents. The high-resolution class I haplotypes below are designated by the
+# SLA Nomenclature Committee:
+#   * Nine haplotypes from "Known haplotypes" in Table 2 of Bækbo et al. 2017
+#     (https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5472656/), whose columns run
+#     Hp- | SLA-1 | SLA-3 | SLA-2. The same table's second half proposes
+#     haplotypes A.0 through Z.0 from that study alone; those are the authors'
+#     suggestions rather than committee designations, and several rest on
+#     unnamed sequences (NS#5, HB01), so they are deliberately not listed here.
+#   * Six additional Microminipig class I haplotypes (Hp-10.0, 16.0, 20.0,
+#     31.0, 35.0, 43.0) from Table 1 of Ando et al., Animals 2022 (PMID
+#     36231100, PMC9563624) and Table 2 of Ando et al., Animals 2024 (PMID
+#     39000468, PMC11242825), which also independently confirm Hp-6.0 and
+#     Hp-17.0.
 ##########################################
 SLA:
   # Large White. Table 2: SLA-1*0101, SLA-3*0101, SLA-2*0101.
@@ -66,22 +71,60 @@ SLA:
     - 1*08:01
     - 3*07:01:01
     - 2*05:02
+  # Microminipig (Hp-10.11 class I). Ando et al. 2022 (PMC9563624) Table 1 &
+  # Ando et al. 2024 (PMC11242825) Table 2.
+  Hp-10.0:
+    - 1*05:01
+    - 3*08:01
+    - 2*03:02
+  # Microminipig (Hp-16.16 class I). Ando et al. 2022 (PMC9563624) Table 1 &
+  # Ando et al. 2024 (PMC11242825) Table 2.
+  Hp-16.0:
+    - 1*04:01
+    - 3*06:02
+    - 2*09:01
   # Clawn and Microminipig.
   Hp-17.0:
     - 1*08:04
     - 3*03:05
     - 2*06:03
+  # Microminipig (Hp-20.18 class I). Ando et al. 2022 (PMC9563624) Table 1 &
+  # Ando et al. 2024 (PMC11242825) Table 2.
+  Hp-20.0:
+    - 1*10:02
+    - 3*01:01
+    - 2*11:01:02
   # Landrace. Two SLA-1 alleles again, "0901(a), 1501(b)".
   Hp-28.0:
     - 1*09:01
     - 1*15:01
     - 3*07:01:02
     - 2*05:03
+  # Microminipig (Hp-31.13 class I). Ando et al. 2022 (PMC9563624) Table 1 &
+  # Ando et al. 2024 (PMC11242825) Table 2.
+  Hp-31.0:
+    - 1*15:02
+    - 3*07:01:02
+    - 2*16:01
   # CMAH/Gal knockout pigs.
   Hp-32.0:
     - 1*07:02
     - 3*04:02
     - 2*02:02
+  # Microminipig (Hp-35.23 class I; duplicated SLA-1 locus explicitly noted in
+  # text). Ando et al. 2022 (PMC9563624) Table 1 & Ando et al. 2024
+  # (PMC11242825) Table 2.
+  Hp-35.0:
+    - 1*12:01
+    - 1*13:01
+    - 3*05:02
+    - 2*10:01
+  # Microminipig (Hp-43.37 class I). Ando et al. 2022 (PMC9563624) Table 1 &
+  # Ando et al. 2024 (PMC11242825) Table 2.
+  Hp-43.0:
+    - 1*11:04
+    - 3*04:01
+    - 2*04:02:02
   # Landrace. Table 2 gives SLA-3 as "04hb06", a provisional designation rather
   # than a committee-assigned allele name, so only the two named alleles are
   # listed.
@@ -119,7 +162,13 @@ SLA:
   #   * Choi et al., Asian-Australas J Anim Sci 2016;29:169 (PMID 26950861,
   #     PMC4811781), Table 1; Ando et al., Cells 2019;8:E783 (PMID 31357541,
   #     PMC6721486), Table 1 (corroboration for Lr-0.11; Lr-0.16, 0.18, 0.37
-  #     are omitted because PMC6721486 did not type DQA).
+  #     are omitted because PMC6721486, PMC9563624, and PMC11242825 did not
+  #     type DQA).
+  #   * Ando et al., Animals 2022 (PMID 36231100, PMC9563624), Table 1 & fn a,
+  #     and Ando et al., Animals 2024 (PMID 39000468, PMC11242825), Table 2 &
+  #     fn a (Microminipig class I haplotypes establishing Lr-16.0, Lr-20.0,
+  #     and Lr-31.0); Franzoni et al., PLoS One 2013 (PMID 24376799,
+  #     PMC3871537), Table 3 & fn * (corroborating Lr-16.0 and Lr-31.0).
   #
   # Several distinctions the primary tables draw that this curation preserves:
   #
@@ -203,6 +252,14 @@ SLA:
     - 1*09
     - 3*07
     - 2*05
+  # Ando et al. 2022 (PMC9563624) Table 1 & fn a; Ando et al. 2024
+  # (PMC11242825) Table 2 & fn a (Hp-16.16 class I: 1*04:01, 3*06:02, 2*09:01);
+  # corroborated by Franzoni et al. 2013 (PMC3871537) Table 3 fn * ("16.0
+  # mod.: SLA-1*11XX instead of SLA-1*04XX" on 11XX / 06XX / w09XX).
+  Lr-16.0:
+    - 1*04
+    - 3*06
+    - 2*09
   # Hammer et al. 2024 (PMC10925748) Table 1 & Supp Table 3; corroborated by
   # Techakriengkrai et al. 2021 (PMC8121083) Table 2 and high-res Hp-17.0.
   Lr-17.0:
@@ -213,6 +270,13 @@ SLA:
     - 1*04
     - 3*03
     - 2*06
+  # Ando et al. 2022 (PMC9563624) Table 1 & fn a; Ando et al. 2024
+  # (PMC11242825) Table 2 & fn a (Hp-20.18 class I: 1*10:02, 3*01:01,
+  # 2*11:01:02).
+  Lr-20.0:
+    - 1*10
+    - 3*01
+    - 2*11
   Lr-21.0:
     - 1*07:03
     - 3*06
@@ -247,6 +311,15 @@ SLA:
     - 1*Blank
     - 3*05
     - 2*09
+  # Ando et al. 2022 (PMC9563624) Table 1 & fn a; Ando et al. 2024
+  # (PMC11242825) Table 2 & fn a (Hp-31.13 class I: 1*15:02, 3*07:01:02,
+  # 2*16:01); corroborated by Hammer et al. 2021 (PMC8362188) Table 1
+  # ("31.0/63.0: 15XX | 07XX | 16XX") and Franzoni et al. 2013 (PMC3871537)
+  # Table 3.
+  Lr-31.0:
+    - 1*15
+    - 3*07
+    - 2*16
   Lr-32.0:
     - 1*07
     - 3*04

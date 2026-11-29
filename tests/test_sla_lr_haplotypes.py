@@ -38,8 +38,10 @@ CLASS_I = [
     "08.0",
     "10.0",
     "11.0",
+    "16.0",
     "17.0",
     "18.0",
+    "20.0",
     "21.0",
     "22.0",
     "23.0",
@@ -48,6 +50,7 @@ CLASS_I = [
     "27.0",
     "28.0",
     "29.0",
+    "31.0",
     "32.0",
     "34.0",
     "35.0",
@@ -215,6 +218,18 @@ def test_gottingen_minipig_class1_haplotypes_from_pmc10925748():
 
     lr17 = parse("Lr-17.0", required_result_types=[Haplotype])
     eq_(sorted(a.to_string() for a in lr17.alleles), ["SLA-1*08", "SLA-2*06", "SLA-3*03"])
+
+
+def test_microminipig_class1_lr_haplotypes_from_ando_2022_and_2024():
+    """Lr-16.0, Lr-20.0, and Lr-31.0 from PMC9563624 Table 1 & PMC11242825 Table 2."""
+    expected = {
+        "Lr-16.0": ["SLA-1*04", "SLA-2*09", "SLA-3*06"],
+        "Lr-20.0": ["SLA-1*10", "SLA-2*11", "SLA-3*01"],
+        "Lr-31.0": ["SLA-1*15", "SLA-2*16", "SLA-3*07"],
+    }
+    for name, alleles in expected.items():
+        result = parse(name, required_result_types=[Haplotype])
+        eq_(sorted(a.to_string() for a in result.alleles), alleles)
 
 
 @pytest.mark.parametrize(

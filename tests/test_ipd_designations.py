@@ -169,14 +169,15 @@ def test_the_fish_and_chicken_groups_are_smaller_than_they_look():
 
 def test_cattle_are_designated_at_the_genus_node_not_the_species():
     """
-    IPD files cattle as "Bos sp. (BoLA)" and has no row for Bos taurus or Bos
-    indicus, so their two-plus-two codes are not designations. Bota is marked
-    designated from the literature instead (PMID 1559718); Boin is not marked
-    at all, because nothing was found for it.
+    IPD currently files cattle as "Bos sp. (BoLA)" and has no row for Bos
+    taurus or Bos indicus on its BoLA species page. Bota is marked designated
+    from the literature (PMID 1559718); Boin is marked designated from 18
+    official IPD-MHC BoLA accessions (BOLA03166..BOLA07803) that carried
+    Boin-* names in 2016 prior to the 2017-12-04 BoLA-* consolidation.
     """
     species = GROUPS["BoLA"]["species"]
     eq_(species["Bos sp."], "BoLA")
     ok_("Bos taurus" not in species, "IPD now lists Bos taurus; mark it from the page")
     ok_("Bos indicus" not in species, "IPD now lists Bos indicus; mark it from the page")
     eq_(Species.get_by_latin_name("Bos taurus").prefix_provenance, "designated")
-    eq_(Species.get_by_latin_name("Bos indicus").prefix_provenance, None)
+    eq_(Species.get_by_latin_name("Bos indicus").prefix_provenance, "designated")
