@@ -29,17 +29,24 @@ from mhcgnomes.parser import blank_locus_gene_name
 
 from .common import eq_, ok_
 
-# Every class I haplotype the SLA Nomenclature Committee has designated, with
-# the alleles Table 2 lists for it.
+# Every class I high-resolution haplotype curated from Bækbo et al. 2017
+# (PMC5472656, Table 2) and Ando et al. 2022/2024 (PMC9563624 Table 1,
+# PMC11242825 Table 2).
 SLA_HAPLOTYPES = {
     "Hp-1a.0": ["SLA-1*01:01", "SLA-2*01:01", "SLA-3*01:01"],
     "Hp-2.0": ["SLA-1*02:01", "SLA-1*07:01", "SLA-2*02:01"],  # plus SLA-3 blank
     "Hp-4b.0": ["SLA-1*04:01", "SLA-2*04:02:01", "SLA-3*04:01"],
     "Hp-6.0": ["SLA-1*08:05", "SLA-2*05:04", "SLA-3*06:01"],
     "Hp-7.0": ["SLA-1*08:01", "SLA-2*05:02", "SLA-3*07:01:01"],
+    "Hp-10.0": ["SLA-1*05:01", "SLA-2*03:02", "SLA-3*08:01"],
+    "Hp-16.0": ["SLA-1*04:01", "SLA-2*09:01", "SLA-3*06:02"],
     "Hp-17.0": ["SLA-1*08:04", "SLA-2*06:03", "SLA-3*03:05"],
+    "Hp-20.0": ["SLA-1*10:02", "SLA-2*11:01:02", "SLA-3*01:01"],
     "Hp-28.0": ["SLA-1*09:01", "SLA-1*15:01", "SLA-2*05:03", "SLA-3*07:01:02"],
+    "Hp-31.0": ["SLA-1*15:02", "SLA-2*16:01", "SLA-3*07:01:02"],
     "Hp-32.0": ["SLA-1*07:02", "SLA-2*02:02", "SLA-3*04:02"],
+    "Hp-35.0": ["SLA-1*12:01", "SLA-1*13:01", "SLA-2*10:01", "SLA-3*05:02"],
+    "Hp-43.0": ["SLA-1*11:04", "SLA-2*04:02:02", "SLA-3*04:01"],
     "Hp-62.0": ["SLA-1*14:01", "SLA-2*06:02"],
 }
 

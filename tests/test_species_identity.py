@@ -674,12 +674,22 @@ def test_published_designations_are_curated_not_inferred():
     for latin_name, prefix in [
         ("Homo sapiens", "HLA"),
         ("Bos sp.", "BoLA"),
+        ("Bos indicus", "Boin"),
         ("Pan troglodytes", "Patr"),
+        ("Pan sp.", "ChLA"),
         ("Macaca mulatta", "Mamu"),
+        ("Macaca sp.", "RhLA"),
+        ("Aotus sp.", "OmLA"),
     ]:
         species = Species.get_by_latin_name(latin_name)
         eq_(species.prefix, prefix)
         eq_(species.prefix_provenance, "designated")
+
+
+def test_trinomial_generated_prefix_is_reported_as_generated():
+    species = Species.get_by_latin_name("Strix occidentalis caurina")
+    eq_(species.canonical_mhc_prefix, "StriOccCaur")
+    eq_(species.prefix_provenance, "generated")
 
 
 def test_unestablished_provenance_stays_none():
@@ -697,21 +707,24 @@ def test_unestablished_provenance_stays_none():
     # them all at once has to come here and say so. A count bound would have
     # done neither -- it fires on ordinary growth and passes a bulk assignment.
     for name in [
-        # The six primate _LA codes. IPD-MHC has no group page for any of them,
-        # and the 2019/2020 de Groot nomenclature report -- which the mhcseqs
-        # registry cites as their evidence -- does not contain them: extracting
-        # its text finds Patr 77 times and Mamu 8, and OmLA/MaLA/GoLA/ChLA/OrLA/
-        # RhLA zero times, case-insensitively. So the citation is wrong and
-        # these stay unestablished until someone finds the actual source.
-        #
-        # A second authority now agrees: the IPD-MHC NHP group species table
-        # lists 66 primates, every one with a two-plus-two code, and none of
-        # the six appears there either.
+        # Three remaining primate _LA codes with no primary MHC source found.
+        # IPD-MHC has no group page for any of them, and the 2019/2020 de Groot
+        # nomenclature report -- which the mhcseqs registry cited as evidence --
+        # does not contain them. A second authority agrees: the IPD-MHC NHP
+        # group species table lists 66 primates with two-plus-two codes and
+        # none of these appears there either:
         # https://www.ebi.ac.uk/ipd/mhc/group/NHP/species
         #
-        # Felis sp. and Oryctolagus sp. used to be on this list and are not any
-        # more: FLA and RLA are published (PMID 2492667, PMID 32522857) and are
-        # now marked designated.
+        # RhLA (Macaca sp., PMID 6573428 / 6461947 / 2574158), ChLA (Pan sp.,
+        # PMID 694913 / 2574158), and OmLA (Aotus sp., PMID 1544326) were
+        # established from primary peer-reviewed literature and moved to
+        # designated. GoLA and MaLA have zero primate MHC hits in PubMed/EPMC,
+        # and OrLA in PubMed refers to Japanese medaka (Oryzias latipes, PMID
+        # 10663574 / 19126869), not orangutan.
+        #
+        # Felis catus and Oryctolagus sp. used to be on this list and are not
+        # any more: FLA and RLA are published (PMID 2492667, PMID 32522857)
+        # and are now marked designated.
         #
         # Pavo cristatus is here for a different reason and is worth keeping:
         # GenBank AY928104.1 names peafowl class II as "(B-LB) gene, B-LB-12
@@ -753,11 +766,8 @@ def test_unestablished_provenance_stays_none():
         "Coregonus sp.",
         "Manacus sp.",
         "Tropheus sp.",
-        "Aotus sp.",
         "Callithrix sp.",
         "Gorilla sp.",
-        "Macaca sp.",
-        "Pan sp.",
         "Pongo sp.",
     ]:
         assert name in unknown, (
