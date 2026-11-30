@@ -122,6 +122,11 @@ def mhc_classes_within(mhc_class):
     return frozenset({mhc_class})
 
 
+def mhc_classes_overlap(first, second):
+    """Whether two class restrictions admit a common class or subtype."""
+    return not mhc_classes_within(first).isdisjoint(mhc_classes_within(second))
+
+
 def restrict_alleles(alleles, mhc_class):
     valid_subtypes = mhc_classes_within(mhc_class)
     return [allele for allele in alleles if allele.mhc_class in valid_subtypes]

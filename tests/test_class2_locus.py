@@ -33,3 +33,13 @@ def test_parse_hla_dq_chain_prefers_curated_aliases():
 
 def test_parse_rt1_d_beta_chain_prefers_curated_alias():
     eq_(parse("RT1-D beta chain"), Gene.get("RT1", "Db1"))
+
+
+def test_every_locus_chain_list_agrees_with_its_member_genes():
+    from mhcgnomes.species import latin_name_to_species_object
+
+    for species in latin_name_to_species_object.values():
+        for name in species.class2_locus_to_gene_names:
+            locus = Class2Locus.get(species, name)
+            assert locus.alpha_chain_genes == [gene for gene in locus.genes if gene.is_class2_alpha]
+            assert locus.beta_chain_genes == [gene for gene in locus.genes if gene.is_class2_beta]

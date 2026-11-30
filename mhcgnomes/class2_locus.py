@@ -121,21 +121,11 @@ class Class2Locus(ResultWithMhcClass):
 
     @property
     def alpha_chain_genes(self):
-        results = []
-        for g in self._genes:
-            name = g.name
-            if self.endswith_ignore_digits(name.lower(), "a"):
-                results.append(g)
-        return results
+        return [gene for gene in self._genes if gene.is_class2_alpha]
 
     @property
     def beta_chain_genes(self):
-        results = []
-        for g in self._genes:
-            name = g.name
-            if self.endswith_ignore_digits(name.lower(), "b"):
-                results.append(g)
-        return results
+        return [gene for gene in self._genes if gene.is_class2_beta]
 
     @property
     def alpha_chain_gene_names(self):

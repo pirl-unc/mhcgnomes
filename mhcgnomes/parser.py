@@ -37,6 +37,7 @@ from .gene import Gene
 from .haplotype import Haplotype
 from .input_validation import validate_mhc_input
 from .mhc_class import MhcClass
+from .mhc_class_helpers import class1_subtypes, class2_subtypes
 from .mutation import Mutation
 from .non_mhc_genes import is_non_mhc_gene_name
 from .pair import Pair, infer_class2_alpha_chain
@@ -79,6 +80,8 @@ def _allele_alias_names():
             names.add(f"{species}-{table[old]}".casefold())
     return frozenset(names)
 
+
+_MHC_SUBTYPES = {name.lower(): name for name in class1_subtypes | class2_subtypes}
 
 # Regex for MHC region labels like MHCIIB, mhc2a, MHC-IA, mhc1, etc.
 _MHC_REGION_RE = re.compile(
@@ -2420,7 +2423,9 @@ class Parser:
                 if not allow_alleles_and_pairs and t in (Allele, AlleleWithoutGene, Pair):
                     continue
                 if t is Haplotype:
-                    restricted = unrestricted_result.restrict_mhc_class(mhc_class_string)
+                    restricted = unrestricted_result.restrict_mhc_class(
+                        mhc_class_string, raise_on_error=False
+                    )
                     if restricted:
                         candidates.append(restricted)
                 elif t is Species:
@@ -2514,7 +2519,7 @@ class Parser:
                     elif len(tokens_after) == 2 and tokens_after[1].is_class1_or_class2:
                         class1 = tokens_after[1].is_class1
                         restricted_haplotype = haplotype.restrict_mhc_class(
-                            class_restriction="I" if class1 else "II"
+                            class_restriction="I" if class1 else "II", raise_on_error=False
                         )
                         if restricted_haplotype:
                             candidates.append(restricted_haplotype)
@@ -2612,6 +2617,11 @@ class Parser:
                 default_species=default_species,
                 strict_default_species=strict_default_species,
             )
+        elif len(tokens) == 2 and tokens[0].seq == "class" and tokens[1].seq in _MHC_SUBTYPES:
+            # Explicit "class IIb" names a subtype. Compact "MHCIIB" is
+            # handled separately as a class II beta-chain region label.
+            result = MhcClass.get(default_species, _MHC_SUBTYPES[tokens[1].seq])
+            return [result] if result is not None else []
         elif "/" in tokens:
             slash_index = tokens.index("/")
             # An explicit selector after a completed pair belongs to the
@@ -2687,7 +2697,7 @@ class Parser:
                     alpha_gene = self.resolve_class2_locus_chain_gene(candidate, chain="alpha")
                     if alpha_gene is not None:
                         candidates.append(alpha_gene)
-                elif type(candidate) is MhcClass:
+                elif type(candidate) is MhcClass and candidate.chain in (None, "alpha"):
                     candidates.append(candidate.copy(chain="alpha"))
             if not candidates:
                 # Fallback: try joining preceding token(s) with "-alpha" as a
@@ -2726,7 +2736,7 @@ class Parser:
                     beta_gene = self.resolve_class2_locus_chain_gene(candidate, chain="beta")
                     if beta_gene is not None:
                         candidates.append(beta_gene)
-                elif type(candidate) is MhcClass:
+                elif type(candidate) is MhcClass and candidate.chain in (None, "beta"):
                     candidates.append(candidate.copy(chain="beta"))
             if not candidates:
                 # Fallback: try joining preceding token(s) with "-beta" as a

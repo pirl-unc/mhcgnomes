@@ -689,3 +689,21 @@ def test_accessioned_allele_infer_class2_pairing():
 )
 def test_invalid_accessioned_pairs_rejected(bad_pair):
     assert parse(bad_pair, raise_on_error=False) is None
+
+
+@pytest.mark.parametrize(
+    "gene,accession,allowed,conflict",
+    [
+        ("A", "P04439", "Ia", "Ib"),
+        ("DRA", "P01903", "IIa", "IIb"),
+    ],
+)
+def test_gene_and_accession_qualifiers_must_agree(gene, accession, allowed, conflict):
+    name = f"HLA-{gene}*uniprot:{accession}"
+    for text in (f"{name} class {conflict}", f"class {conflict} {name}"):
+        assert parse(text, raise_on_error=False) is None
+        with pytest.raises(ParseError):
+            parse(text)
+    assert AccessionedAllele.get("HLA", "uniprot", accession, gene=gene, mhc_class=conflict) is None
+    assert parse(f"{name} class {allowed}") == parse(name)
+    assert parse(f"{name} class {allowed[:-1]}") == parse(name)

@@ -68,15 +68,23 @@ class MhcClass(ResultWithMhcClass):
     def is_class2(self):
         return is_class2(self.mhc_class)
 
+    @property
+    def class2_chain_type(self):
+        return self.chain if self.is_class2 else None
+
     def genes(self):
         """
-        Returns all gene names whose MHC class matches this MHC class
+        Return genes matching the class and any explicit class II chain.
         """
-        return [
+        genes = [
             Gene.get(self.species, gene_name)
             for gene_name in sorted(self.species.gene_names)
             if is_valid_restriction(self.mhc_class, self.species.get_mhc_class_of_gene(gene_name))
         ]
+        chain = self.class2_chain_type
+        if chain is None:
+            return genes
+        return [gene for gene in genes if gene.class2_chain_type == chain]
 
     def to_record(self):
         d = self.species.to_record()
