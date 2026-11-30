@@ -17,6 +17,7 @@ from mhcgnomes import (
     Gene,
     Haplotype,
     Pair,
+    ParseError,
     Parser,
     Species,
     dataframe_from_string_list,
@@ -158,3 +159,27 @@ def test_dataframe_retains_haplotypes_and_cli_keeps_default_pairs(infer):
     )
     assert [row["normalized"] for row in rows] == ["H2-AA*b/AB*b"] * 2
     assert [row["input"] for row in rows] == names
+
+
+@pytest.mark.parametrize("name", ["H2-IAb class I", "H2-A-b class I", "class I H2-IAb"])
+@pytest.mark.parametrize("collapse", [True, False])
+def test_class_one_conflicts_with_locus_restriction(name, collapse):
+    assert parse(name, collapse_singleton_haplotypes=collapse, raise_on_error=False) is None
+    opts = {"only_class1": True, "collapse_singleton_haplotypes": collapse}
+    assert parse(name, raise_on_error=False, **opts) is None
+    with pytest.raises(ParseError):
+        parse(name, **opts)
+
+
+def test_class_and_locus_restrictions_reject_conflicts_in_either_order():
+    restricted = parse("H2-IAb", collapse_singleton_haplotypes=False)
+    haplotype = parse("H2-b")
+    class_one = haplotype.restrict_mhc_class("Ia")
+    locus = restricted.locus_restriction
+    assert class_one.restrict_class2_locus(locus, raise_on_error=False) is None
+    with pytest.raises(ValueError):
+        class_one.restrict_class2_locus(locus)
+    assert restricted.restrict_mhc_class("I", raise_on_error=False) is None
+    with pytest.raises(ValueError):
+        restricted.restrict_mhc_class("I")
+    assert restricted.restrict_mhc_class("IIa").alleles == restricted.alleles

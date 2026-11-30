@@ -18,6 +18,7 @@ from .class2_locus import Class2Locus
 from .gene import Gene
 from .mhc_class_helpers import (
     is_valid_restriction,
+    mhc_classes_overlap,
     restrict_alleles,
     restrict_genes,
 )
@@ -142,7 +143,10 @@ class Haplotype(ResultWithMultipleAlleles):
             return self
         if self.class_restriction == class_restriction:
             return self
-        if not is_valid_restriction(self.class_restriction, class_restriction):
+        if not is_valid_restriction(self.class_restriction, class_restriction) or (
+            self.locus_restriction is not None
+            and not mhc_classes_overlap(self.locus_restriction.mhc_class, class_restriction)
+        ):
             if raise_on_error:
                 raise ValueError(
                     f"Cannot restrict '{self.to_string()}' to class '{class_restriction}'"
@@ -184,6 +188,14 @@ class Haplotype(ResultWithMultipleAlleles):
                 )
             else:
                 return None
+        if self.class_restriction and not mhc_classes_overlap(
+            self.class_restriction, class2_locus.mhc_class
+        ):
+            if raise_on_error:
+                raise ValueError(
+                    f"Cannot restrict '{self.to_string()}' to {class2_locus.to_string()}"
+                )
+            return None
         valid_genes = set(class2_locus.genes)
 
         restricted_alleles = [allele for allele in self.alleles if allele.gene in valid_genes]

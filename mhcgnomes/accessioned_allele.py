@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass
 
 from .gene import Gene
-from .mhc_class_helpers import is_class1, is_class2, valid_class_restrictions
+from .mhc_class_helpers import mhc_classes_overlap, valid_class_restrictions
 from .result_with_mhc_class import ResultWithMhcClass
 from .species import Species
 
@@ -267,9 +267,8 @@ class AccessionedAllele(ResultWithMhcClass):
 
         resolved_class = mhc_class
         if resolved_gene is not None:
-            if resolved_class is not None and (
-                (is_class1(resolved_class) and not resolved_gene.is_class1)
-                or (is_class2(resolved_class) and not resolved_gene.is_class2)
+            if resolved_class is not None and not mhc_classes_overlap(
+                resolved_class, resolved_gene.mhc_class
             ):
                 return None
             resolved_class = resolved_gene.mhc_class
