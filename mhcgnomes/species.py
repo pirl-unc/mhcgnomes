@@ -13,6 +13,7 @@
 import re
 from collections import OrderedDict, defaultdict
 from collections.abc import Iterable, Mapping
+from copy import copy
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
@@ -434,6 +435,19 @@ class Species(Result):
             species_name = d["name"]
             return species_name_to_species_object.get(species_name)
         return None
+
+    def copy(self, **kwargs):
+        """Share immutable ontology fields while keeping per-input provenance on the copy."""
+        source = self if kwargs.get("name", self.name) == self.name else self.from_dict(kwargs)
+        if source is None:
+            return None
+        result = copy(source)
+        raw_string = kwargs.get("raw_string", source.raw_string)
+        if raw_string != source.raw_string:
+            self._set_field(result, "raw_string", raw_string)
+            self._set_field(result, "_species_source", None)
+            self._set_field(result, "_species_source_inputs", None)
+        return result
 
     @property
     def species_name(self):
