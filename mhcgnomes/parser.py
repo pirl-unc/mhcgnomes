@@ -2688,7 +2688,7 @@ class Parser:
                     alpha_gene = self.resolve_class2_locus_chain_gene(candidate, chain="alpha")
                     if alpha_gene is not None:
                         candidates.append(alpha_gene)
-                elif type(candidate) is MhcClass:
+                elif type(candidate) is MhcClass and candidate.chain in (None, "alpha"):
                     candidates.append(candidate.copy(chain="alpha"))
             if not candidates:
                 # Fallback: try joining preceding token(s) with "-alpha" as a
@@ -2727,7 +2727,7 @@ class Parser:
                     beta_gene = self.resolve_class2_locus_chain_gene(candidate, chain="beta")
                     if beta_gene is not None:
                         candidates.append(beta_gene)
-                elif type(candidate) is MhcClass:
+                elif type(candidate) is MhcClass and candidate.chain in (None, "beta"):
                     candidates.append(candidate.copy(chain="beta"))
             if not candidates:
                 # Fallback: try joining preceding token(s) with "-beta" as a

@@ -220,3 +220,14 @@ def test_subtype_text_respects_strict_species_and_candidate_filters():
     assert parse("MHCIIB") == MhcClass.get("HLA", "II", chain="beta")
     for malformed in ("class 1i", "class 11a", "class class-1", "HLA-B*07:02 class Ib"):
         assert parse(malformed, raise_on_error=False) is None
+
+
+def test_trailing_chain_labels_must_agree_with_an_already_restricted_class():
+    for name, chain in (
+        ("HLA class II alpha", "alpha"),
+        ("human class IIb beta", "beta"),
+        ("MHCIIB", "beta"),
+    ):
+        opposite = "beta" if chain == "alpha" else "alpha"
+        assert parse(f"{name} {opposite}", raise_on_error=False) is None
+        assert parse(f"{name} {chain}") == parse(name)
