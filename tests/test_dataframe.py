@@ -107,3 +107,20 @@ def test_public_outcome_api_shared_with_cli():
     assert parse_outcome_to_row("bad", None)["type"] == "ParseError"
     with pytest.raises(TypeError, match="expected Result"):
         parse_outcome_to_row("bad", object())
+
+
+def test_species_results_keep_per_input_provenance_separate_from_the_ontology():
+    from mhcgnomes import Species
+
+    names = ["Homo sapiens", "HLA", "human"]
+    canonical = Species.get("HLA")
+    results = [parse(name, max_allele_fields=2) for name in names]
+    assert dataframe_from_parsed_objects(results)["input"].tolist() == names
+    for name, result in zip(names, results):
+        assert result == canonical
+        assert result is not canonical
+        assert result.gene_names is canonical.gene_names
+        assert result.copy().raw_string == name
+        assert result.species_source == "explicit"
+    assert canonical.raw_string == "Homo sapiens"
+    assert canonical.species_source is None

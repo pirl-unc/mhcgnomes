@@ -388,3 +388,32 @@ def test_field_limit_preserves_fieldless_results(name):
     result = parse(name, max_allele_fields=2)
     assert result == parse(name)
     assert result.raw_string == parse(name).raw_string
+
+
+@pytest.mark.parametrize("make_types", [set, frozenset, iter])
+def test_inferred_pair_type_filters_accept_iterables(make_types):
+    from mhcgnomes import Parser, dataframe_from_string_list
+
+    name = "HLA-DRB1*01:01"
+    for parse_one in (parse, Parser().parse):
+        assert (
+            type(
+                parse_one(name, infer_class2_pairing=True, required_result_types=make_types([Pair]))
+            )
+            is Pair
+        )
+        assert (
+            type(
+                parse_one(
+                    name, infer_class2_pairing=True, preferred_result_types=make_types([Allele])
+                )
+            )
+            is Allele
+        )
+    rows = dataframe_from_string_list(
+        [name, "HLA-A*02:01"],
+        infer_class2_pairing=True,
+        required_result_types=make_types([Pair]),
+        raise_on_error=False,
+    )
+    assert rows["type"].tolist() == ["Pair", "ParseError"]

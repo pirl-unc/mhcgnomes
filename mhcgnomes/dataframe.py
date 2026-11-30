@@ -44,6 +44,9 @@ def dataframe_from_string_list(names, raise_on_error=True, **parse_kwargs):
     outcome columns. Empty input returns those common columns with zero rows.
     """
     rows = []
+    for option in ("required_result_types", "preferred_result_types"):
+        if option in parse_kwargs:
+            parse_kwargs[option] = function_api.normalize_result_types(parse_kwargs[option])
     for name in names:
         try:
             outcome = function_api.parse(name, raise_on_error=True, **parse_kwargs)

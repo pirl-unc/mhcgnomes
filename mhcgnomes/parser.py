@@ -434,6 +434,15 @@ GENE_SEPS = "*_-^:."
 NULL_VALUE_STRINGS = frozenset({"n/a"})
 
 
+def normalize_result_types(types):
+    """Materialize a type filter before caching, retrying or iterating over input rows."""
+    if types is None:
+        return ()
+    if isinstance(types, type):
+        return (types,)
+    return tuple(types)
+
+
 class Parser:
     """
     Parser for MHC nomenclature strings.
@@ -2974,6 +2983,13 @@ class Parser:
         if trimmed_string.strip().lower() in NULL_VALUE_STRINGS:
             return []
 
+        # A complete scientific name can itself be the result. Prefix peeling
+        # below requires a remaining molecule token after the species name.
+        if " " in trimmed_string:
+            species = Species.get_by_latin_name(trimmed_string)
+            if species is not None and trimmed_string.casefold() == species.name.casefold():
+                return [species]
+
         tokens = tokenization_result.tokens
         if (
             len(tokens) >= 1
@@ -3382,8 +3398,8 @@ class Parser:
             name=name,
             infer_class2_pairing=infer_class2_pairing,
             default_species=default_species,
-            preferred_result_types=preferred_result_types,
-            required_result_types=required_result_types,
+            preferred_result_types=normalize_result_types(preferred_result_types),
+            required_result_types=normalize_result_types(required_result_types),
             only_class1=only_class1,
             only_class2=only_class2,
             max_allele_fields=max_allele_fields,
@@ -3587,15 +3603,11 @@ class Parser:
             candidates = ranked
 
         if required_result_types:
-            if type(required_result_types) not in (list, set, tuple):
-                required_result_types = [required_result_types]
             candidates = [
                 candidate for candidate in candidates if type(candidate) in required_result_types
             ]
 
         if preferred_result_types:
-            if type(preferred_result_types) not in (list, set, tuple):
-                preferred_result_types = [preferred_result_types]
             candidates_with_preferred_type = [
                 candidate for candidate in candidates if type(candidate) in preferred_result_types
             ]
@@ -3609,7 +3621,7 @@ class Parser:
                 return None
         result = candidates[0] if infer_class2_pairing else pick_best_result(candidates)
 
-        if result.raw_string != name:
+        if type(result) is Species or result.raw_string != name:
             result = result.copy(raw_string=name)
 
         if max_allele_fields:
