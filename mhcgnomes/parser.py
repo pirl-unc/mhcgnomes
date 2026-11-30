@@ -50,7 +50,7 @@ from .parsing_helpers import (
 )
 from .registry_identity import get_registry_identities, get_registry_identity
 from .result import Result
-from .result_sorting import pick_best_result
+from .result_sorting import pick_best_result, sort_results
 from .result_with_species import ResultWithSpecies
 from .serotype import Serotype
 from .species import (
@@ -432,6 +432,15 @@ GENE_SEPS = "*_-^:."
 # real. Only the "n/a" family needs listing here: other null markers such as
 # "na", "nd", "none" and "unknown" already match nothing in the ontology.
 NULL_VALUE_STRINGS = frozenset({"n/a"})
+
+
+def normalize_result_types(types):
+    """Materialize a type filter before caching, retrying or iterating over input rows."""
+    if types is None:
+        return ()
+    if isinstance(types, type):
+        return (types,)
+    return tuple(types)
 
 
 class Parser:
@@ -2974,6 +2983,13 @@ class Parser:
         if trimmed_string.strip().lower() in NULL_VALUE_STRINGS:
             return []
 
+        # A complete scientific name can itself be the result. Prefix peeling
+        # below requires a remaining molecule token after the species name.
+        if " " in trimmed_string:
+            species = Species.get_by_latin_name(trimmed_string)
+            if species is not None and trimmed_string.casefold() == species.name.casefold():
+                return [species]
+
         tokens = tokenization_result.tokens
         if (
             len(tokens) >= 1
@@ -3382,8 +3398,8 @@ class Parser:
             name=name,
             infer_class2_pairing=infer_class2_pairing,
             default_species=default_species,
-            preferred_result_types=preferred_result_types,
-            required_result_types=required_result_types,
+            preferred_result_types=normalize_result_types(preferred_result_types),
+            required_result_types=normalize_result_types(required_result_types),
             only_class1=only_class1,
             only_class2=only_class2,
             max_allele_fields=max_allele_fields,
@@ -3575,16 +3591,23 @@ class Parser:
         if only_class2:
             candidates = [candidate for candidate in candidates if candidate.is_class2]
 
+        if infer_class2_pairing:
+            # Rank what the input actually named. For each interpretation prefer
+            # its inferred pair, keeping the written chain eligible for type filters.
+            ranked = []
+            for candidate in sort_results(candidates):
+                inferred = infer_class2_alpha_chain(candidate)
+                if inferred is not candidate:
+                    ranked.append(inferred)
+                ranked.append(candidate)
+            candidates = ranked
+
         if required_result_types:
-            if type(required_result_types) not in (list, set, tuple):
-                required_result_types = [required_result_types]
             candidates = [
                 candidate for candidate in candidates if type(candidate) in required_result_types
             ]
 
         if preferred_result_types:
-            if type(preferred_result_types) not in (list, set, tuple):
-                preferred_result_types = [preferred_result_types]
             candidates_with_preferred_type = [
                 candidate for candidate in candidates if type(candidate) in preferred_result_types
             ]
@@ -3596,12 +3619,9 @@ class Parser:
                 raise ParseError(f"Could not parse '{name}'")
             else:
                 return None
-        result = pick_best_result(candidates)
+        result = candidates[0] if infer_class2_pairing else pick_best_result(candidates)
 
-        if infer_class2_pairing:
-            result = infer_class2_alpha_chain(result)
-
-        if result.raw_string != name:
+        if type(result) is Species or result.raw_string != name:
             result = result.copy(raw_string=name)
 
         if max_allele_fields:

@@ -34,6 +34,7 @@ from .parser import (
     INFER_CLASS2_PAIRING,
     USE_ALLELE_ALIASES,
     Parser,
+    normalize_result_types,
 )
 from .result import Result
 from .result_with_multiple_alleles import ResultWithMultipleAlleles
@@ -926,10 +927,10 @@ def parse(
     max_allele_fields : int
         If not None, restrict number of allele fields to given value.
 
-    required_result_types : list of type
+    required_result_types : type or iterable of types
         Strict filter. Only return results of the given classes.
 
-    preferred_result_types : list of type
+    preferred_result_types : type or iterable of types
         Prefer returning one of these classes when available.
         If none match, return the best non-preferred parse.
 
@@ -980,10 +981,8 @@ def parse(
     if not validate_mhc_input(raw_string, raise_on_error=raise_on_error):
         return None
 
-    if preferred_result_types is None:
-        preferred_result_types = []
-    if required_result_types is None:
-        required_result_types = []
+    preferred_result_types = normalize_result_types(preferred_result_types)
+    required_result_types = normalize_result_types(required_result_types)
     parser = cached_parser(
         use_allele_aliases=use_allele_aliases,
         collapse_singleton_haplotypes=collapse_singleton_haplotypes,

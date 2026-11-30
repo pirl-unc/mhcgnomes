@@ -359,3 +359,61 @@ def test_serialization_parity_for_representative_results(case):
     assert from_tuple_result == original
     assert from_dict_result.to_string() == original.to_string()
     assert from_tuple_result.to_string() == original.to_string()
+
+
+@pytest.mark.parametrize(
+    "name,chain_type",
+    [
+        ("HLA-DRB1*01:01", Allele),
+        ("HLA-DRB1*uniprot:P01911", AccessionedAllele),
+    ],
+)
+def test_type_filters_apply_to_inferred_pairs_and_written_chains(name, chain_type):
+    opts = {"infer_class2_pairing": True}
+    chain = parse(name)
+    pair = parse(name, **opts)
+    assert type(pair) is Pair
+    assert parse(name, required_result_types=[chain_type], **opts) == chain
+    assert parse(name, required_result_types=Pair, **opts) == pair
+    assert parse(name, required_result_types=(chain_type, Pair), **opts) == pair
+    assert parse(name, preferred_result_types=chain_type, **opts) == chain
+    assert (
+        parse(name, preferred_result_types=Pair, required_result_types=chain_type, **opts) == chain
+    )
+    assert parse(name, required_result_types=Pair, raise_on_error=False) is None
+
+
+@pytest.mark.parametrize("name", ["HLA", "HLA class II", "HLA-DQ"])
+def test_field_limit_preserves_fieldless_results(name):
+    result = parse(name, max_allele_fields=2)
+    assert result == parse(name)
+    assert result.raw_string == parse(name).raw_string
+
+
+@pytest.mark.parametrize("make_types", [set, frozenset, iter])
+def test_inferred_pair_type_filters_accept_iterables(make_types):
+    from mhcgnomes import Parser, dataframe_from_string_list
+
+    name = "HLA-DRB1*01:01"
+    for parse_one in (parse, Parser().parse):
+        assert (
+            type(
+                parse_one(name, infer_class2_pairing=True, required_result_types=make_types([Pair]))
+            )
+            is Pair
+        )
+        assert (
+            type(
+                parse_one(
+                    name, infer_class2_pairing=True, preferred_result_types=make_types([Allele])
+                )
+            )
+            is Allele
+        )
+    rows = dataframe_from_string_list(
+        [name, "HLA-A*02:01"],
+        infer_class2_pairing=True,
+        required_result_types=make_types([Pair]),
+        raise_on_error=False,
+    )
+    assert rows["type"].tolist() == ["Pair", "ParseError"]
