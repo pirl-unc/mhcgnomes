@@ -214,6 +214,10 @@ class Result:
             f"{self.__class__.__name__} requires implementation of to_string() method"
         )
 
+    def restrict_allele_fields(self, num_fields, drop_annotations=False, drop_mutations=False):
+        """Results without allele fields are unchanged by a field limit."""
+        return self
+
     def compact_string(self, include_species=False, use_old_species_prefix=False):
         """
         Compact representation, defaults to omitting species

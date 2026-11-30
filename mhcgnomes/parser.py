@@ -50,7 +50,7 @@ from .parsing_helpers import (
 )
 from .registry_identity import get_registry_identities, get_registry_identity
 from .result import Result
-from .result_sorting import pick_best_result
+from .result_sorting import pick_best_result, sort_results
 from .result_with_species import ResultWithSpecies
 from .serotype import Serotype
 from .species import (
@@ -3575,6 +3575,17 @@ class Parser:
         if only_class2:
             candidates = [candidate for candidate in candidates if candidate.is_class2]
 
+        if infer_class2_pairing:
+            # Rank what the input actually named. For each interpretation prefer
+            # its inferred pair, keeping the written chain eligible for type filters.
+            ranked = []
+            for candidate in sort_results(candidates):
+                inferred = infer_class2_alpha_chain(candidate)
+                if inferred is not candidate:
+                    ranked.append(inferred)
+                ranked.append(candidate)
+            candidates = ranked
+
         if required_result_types:
             if type(required_result_types) not in (list, set, tuple):
                 required_result_types = [required_result_types]
@@ -3596,10 +3607,7 @@ class Parser:
                 raise ParseError(f"Could not parse '{name}'")
             else:
                 return None
-        result = pick_best_result(candidates)
-
-        if infer_class2_pairing:
-            result = infer_class2_alpha_chain(result)
+        result = candidates[0] if infer_class2_pairing else pick_best_result(candidates)
 
         if result.raw_string != name:
             result = result.copy(raw_string=name)

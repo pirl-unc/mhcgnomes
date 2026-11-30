@@ -359,3 +359,32 @@ def test_serialization_parity_for_representative_results(case):
     assert from_tuple_result == original
     assert from_dict_result.to_string() == original.to_string()
     assert from_tuple_result.to_string() == original.to_string()
+
+
+@pytest.mark.parametrize(
+    "name,chain_type",
+    [
+        ("HLA-DRB1*01:01", Allele),
+        ("HLA-DRB1*uniprot:P01911", AccessionedAllele),
+    ],
+)
+def test_type_filters_apply_to_inferred_pairs_and_written_chains(name, chain_type):
+    opts = {"infer_class2_pairing": True}
+    chain = parse(name)
+    pair = parse(name, **opts)
+    assert type(pair) is Pair
+    assert parse(name, required_result_types=[chain_type], **opts) == chain
+    assert parse(name, required_result_types=Pair, **opts) == pair
+    assert parse(name, required_result_types=(chain_type, Pair), **opts) == pair
+    assert parse(name, preferred_result_types=chain_type, **opts) == chain
+    assert (
+        parse(name, preferred_result_types=Pair, required_result_types=chain_type, **opts) == chain
+    )
+    assert parse(name, required_result_types=Pair, raise_on_error=False) is None
+
+
+@pytest.mark.parametrize("name", ["HLA", "HLA class II", "HLA-DQ"])
+def test_field_limit_preserves_fieldless_results(name):
+    result = parse(name, max_allele_fields=2)
+    assert result == parse(name)
+    assert result.raw_string == parse(name).raw_string

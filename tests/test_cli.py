@@ -266,3 +266,9 @@ def test_cli_invalid_options_are_argument_errors():
         assert result.returncode == 2
         assert "error:" in result.stderr
         assert "Traceback" not in result.stderr
+
+
+def test_field_limit_on_mixed_inputs():
+    result = run_cli("--format", "json", "--max-allele-fields", "2", "HLA-DQ", "HLA-A*02:01:01")
+    assert result.returncode == 0, result.stderr
+    assert [r["normalized"] for r in json.loads(result.stdout)] == ["HLA-DQ", "HLA-A*02:01"]
