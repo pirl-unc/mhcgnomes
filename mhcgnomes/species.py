@@ -998,7 +998,7 @@ class Species(Result):
         return None
 
     @cache
-    def get_allele_alias(self, gene_name: str, allele_name: str):
+    def get_allele_alias(self, gene_name: str | None, allele_name: str):
         """
         Return the terminal (gene, allele) alias target, or None if absent.
 

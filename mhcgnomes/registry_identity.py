@@ -105,7 +105,22 @@ def registry_identities():
     """
     with open(get_path("registry_allele_identities.json"), encoding="utf-8") as stream:
         rows = json.load(stream)
-    identities = [RegistryIdentity(**{**row, "aliases": tuple(row["aliases"])}) for row in rows]
+    identities = [
+        RegistryIdentity(
+            registry=row["registry"],
+            accession=row["accession"],
+            canonical_name=row["canonical_name"],
+            aliases=tuple(row["aliases"]),
+            status=row["status"],
+            species_name=row["species_name"],
+            mhc_class=row["mhc_class"],
+            locus=row["locus"],
+            source_release=row["source_release"],
+            status_source=row["status_source"],
+            record_source=row["record_source"],
+        )
+        for row in rows
+    ]
     build_registry_index(identities)
     return MappingProxyType({identity.identifier: identity for identity in identities})
 

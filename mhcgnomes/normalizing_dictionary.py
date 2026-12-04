@@ -11,11 +11,12 @@
 # limitations under the License.
 
 from collections import defaultdict
+from collections.abc import Mapping, MutableMapping
 
 from .common import normalize_string
 
 
-class NormalizingDictionary:
+class NormalizingDictionary(MutableMapping):
     """
     Like a regular dictionary but all keys get normalized by a user
     provided function.
@@ -61,9 +62,14 @@ class NormalizingDictionary:
         for k, v in pairs:
             self[k] = v
 
-    def update(self, other_dict):
+    def update(self, other_dict=(), /, **kwargs):
         self._check_mutable()
-        self.update_pairs(other_dict.items())
+        if isinstance(other_dict, Mapping):
+            self.update_pairs(other_dict.items())
+        else:
+            self.update_pairs(other_dict)
+        if kwargs:
+            self.update_pairs(kwargs.items())
 
     def __getitem__(self, k):
         k_normalized = self.normalize_fn(k)
@@ -82,6 +88,16 @@ class NormalizingDictionary:
         self.original_to_normalized_key_dict[k] = k_normalized
         self.normalized_to_original_keys_dict[k_normalized].add(k)
         self.store[k_normalized] = v
+
+    def __delitem__(self, k):
+        self._check_mutable()
+        k_normalized = self.normalize_fn(k)
+        if k_normalized not in self.store:
+            raise KeyError(k)
+        del self.store[k_normalized]
+        original_keys = self.normalized_to_original_keys_dict.pop(k_normalized, set())
+        for orig_k in original_keys:
+            self.original_to_normalized_key_dict.pop(orig_k, None)
 
     def __contains__(self, k):
         k_normalized = self.normalize_fn(k)

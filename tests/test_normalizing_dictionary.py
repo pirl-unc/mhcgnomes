@@ -74,3 +74,14 @@ def test_NormalizingDictionary_key_alignment_prefers_sorted_original_keys():
     eq_(len(d), 2)
     eq_(set(aligned), {"AA--", "bb"})
     eq_(key_sets["AA"], {"AA--", "aa"})
+
+
+def test_NormalizingDictionary_delitem_removes_normalized_and_original_keys():
+    d = NormalizingDictionary(("AA--", 1), ("aa", 2), ("bb", 3))
+    del d["A-A"]
+    assert "aa" not in d
+    assert "AA--" not in d
+    assert list(d.keys()) == ["bb"]
+    eq_(d["bb"], 3)
+    with pytest.raises(KeyError):
+        del d["missing"]

@@ -21,7 +21,7 @@ from typing import Any
 
 import argcomplete
 
-from .cli_help import HelpArgumentParser, style_status, style_table_header
+from .cli_help import HelpArgumentParser, set_arg_completer, style_status, style_table_header
 from .validate_external_names import DESCRIPTION as VALIDATE_DESCRIPTION
 from .validate_external_names import add_validation_arguments, run_validation
 
@@ -367,11 +367,11 @@ def add_download_arguments(parser: argparse.ArgumentParser) -> None:
     source_ids_arg = parser.add_argument(
         "source_ids", nargs="*", help="Source IDs (defaults to maintained inputs)"
     )
-    source_ids_arg.completer = complete_source_ids  # type: ignore[attr-defined]
+    set_arg_completer(source_ids_arg, complete_source_ids)
     group_arg = parser.add_argument(
         "--group", action="append", default=[], help="Select a purpose group"
     )
-    group_arg.completer = complete_source_groups  # type: ignore[attr-defined]
+    set_arg_completer(group_arg, complete_source_groups)
     parser.add_argument("--all", action="store_true", help="Download every registered source")
     parser.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
     parser.add_argument("--cache-dir", type=Path, default=default_cache_dir())
@@ -394,7 +394,7 @@ def attach_data_subparsers(parser: argparse.ArgumentParser) -> None:
         description="Browse registered source files and verified local copies.",
     )
     list_group_arg = list_parser.add_argument("--group", help="Show one purpose group")
-    list_group_arg.completer = complete_source_groups  # type: ignore[attr-defined]
+    set_arg_completer(list_group_arg, complete_source_groups)
     list_parser.add_argument("--destination", type=Path, default=Path(".external-data"))
     list_parser.add_argument("--cache-dir", type=Path, default=default_cache_dir())
     download_parser = subparsers.add_parser(

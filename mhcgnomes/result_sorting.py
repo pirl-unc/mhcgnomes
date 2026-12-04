@@ -12,6 +12,7 @@
 
 import re
 from collections.abc import Iterable
+from typing import Literal, overload
 
 from .accessioned_allele import AccessionedAllele
 from .allele import Allele
@@ -28,22 +29,33 @@ from .serotype import Serotype
 _ALLELE_LIKE_SEROTYPE_PATTERN = re.compile(r"^([ABC]\d{4,}|D[RPQO][AB]?\d{4,})$")
 
 
-def pick_best_result(candidates: Iterable[Result], raise_on_error=True) -> Result | None:
-    if len(candidates) == 0:
+@overload
+def pick_best_result(
+    candidates: Iterable[Result], raise_on_error: Literal[True] = True
+) -> Result: ...
+
+
+@overload
+def pick_best_result(
+    candidates: Iterable[Result], raise_on_error: bool = True
+) -> Result | None: ...
+
+
+def pick_best_result(candidates: Iterable[Result], raise_on_error: bool = True) -> Result | None:
+    sorted_candidates = sort_results(candidates)
+    if len(sorted_candidates) == 0:
         if raise_on_error:
             raise ValueError("Expected at least one candidate ParseResult object")
         else:
             return None
-    sorted_candidates = sort_results(candidates)
     return sorted_candidates[0]
 
 
 def sort_results(results: Iterable[Result]) -> list[Result]:
-    if type(results) is not list:
-        results = list(results)
-    if not results or len(results) == 1:
-        return results
-    return sorted(results, key=sort_key, reverse=True)
+    results_list = results if isinstance(results, list) else list(results)
+    if len(results_list) <= 1:
+        return results_list
+    return sorted(results_list, key=sort_key, reverse=True)
 
 
 def _matches_exact_class2_locus_alias(result: Class2Locus) -> bool:
@@ -79,62 +91,66 @@ def _matches_exact_class2_locus_name(result: Class2Locus) -> bool:
 
 def sort_key(result: Result):
     lower_raw_string = result.raw_string.lower() if result.raw_string else ""
-    t = type(result)
-    is_class2_locus = t is Class2Locus
+    is_class2_locus = isinstance(result, Class2Locus)
     exact_class2_locus_alias = is_class2_locus and _matches_exact_class2_locus_alias(result)
     exact_class2_locus_name = is_class2_locus and _matches_exact_class2_locus_name(result)
     full_string_matches_raw_string = (
         result.to_string().lower() == lower_raw_string or exact_class2_locus_alias
     )
     compact_string_matches_raw_string = result.compact_string().lower() == lower_raw_string
-    if hasattr(result, "name"):
+    result_name = getattr(result, "name", None)
+    if isinstance(result_name, str):
         name_matches_raw_string = (
-            lower_raw_string == result.name.lower() or exact_class2_locus_alias
+            lower_raw_string == result_name.lower() or exact_class2_locus_alias
         )
     else:
         name_matches_raw_string = False
-    is_class2_pair = t is Pair
-    alpha_is_allele = is_class2_pair and type(result.alpha) is Allele
-    alpha_is_valid = is_class2_pair and type(result.alpha) in {
+    is_class2_pair = isinstance(result, Pair)
+    alpha_is_allele = isinstance(result, Pair) and type(result.alpha) is Allele
+    alpha_is_valid = isinstance(result, Pair) and type(result.alpha) in {
         Allele,
         AccessionedAllele,
         AlleleWithoutGene,
         Gene,
     }
-    beta_is_allele = is_class2_pair and type(result.beta) is Allele
-    beta_is_valid = is_class2_pair and type(result.beta) in {
+    beta_is_allele = isinstance(result, Pair) and type(result.beta) is Allele
+    beta_is_valid = isinstance(result, Pair) and type(result.beta) in {
         Allele,
         AccessionedAllele,
         AlleleWithoutGene,
         Gene,
     }
-    is_allele = t is Allele
-    is_accessioned_allele = t is AccessionedAllele
-    is_allele_without_gene = t is AlleleWithoutGene
-    is_serotype = t is Serotype
-    is_haplotype = t is Haplotype
-    is_gene = t is Gene
+    is_allele = isinstance(result, Allele)
+    is_accessioned_allele = isinstance(result, AccessionedAllele)
+    is_allele_without_gene = isinstance(result, AlleleWithoutGene)
+    is_serotype = isinstance(result, Serotype)
+    is_haplotype = isinstance(result, Haplotype)
+    is_gene = isinstance(result, Gene)
 
     # Penalize serotypes that look like alleles (e.g., B3901, A2403)
     # These should have lower priority than actual allele interpretations
-    is_allele_like_serotype = is_serotype and bool(_ALLELE_LIKE_SEROTYPE_PATTERN.match(result.name))
+    is_allele_like_serotype = isinstance(result, Serotype) and bool(
+        _ALLELE_LIKE_SEROTYPE_PATTERN.match(result.name)
+    )
 
-    if is_allele:
+    if isinstance(result, Allele):
         num_allele_fields = result.num_allele_fields
-    elif is_class2_pair and alpha_is_allele and beta_is_allele:
+    elif isinstance(result, Pair) and alpha_is_allele and beta_is_allele:
         num_allele_fields = max(result.alpha.num_allele_fields, result.beta.num_allele_fields)
     else:
         num_allele_fields = 0
 
-    if hasattr(result, "gene") and result.gene is not None:
-        if result.gene.raw_string:
+    result_gene = getattr(result, "gene", None)
+    if isinstance(result_gene, Gene):
+        if result_gene.raw_string:
             raw_gene_name_matches_normalized = (
-                result.gene.raw_string.lower() == result.gene.name.lower()
+                result_gene.raw_string.lower() == result_gene.name.lower()
             )
+            original_gene_seq_length = len(result_gene.raw_string)
         else:
             raw_gene_name_matches_normalized = False
-        original_gene_seq_length = len(result.gene.raw_string)
-    elif is_class2_pair and alpha_is_valid and beta_is_valid:
+            original_gene_seq_length = 0
+    elif isinstance(result, Pair) and alpha_is_valid and beta_is_valid:
         chain_genes = [
             c.gene if hasattr(c, "gene") and c.gene is not None else c
             for c in (result.alpha, result.beta)
@@ -144,16 +160,16 @@ def sort_key(result: Result):
             bool(g.raw_string and g.raw_string.lower() == g.name.lower()) for g in chain_genes
         )
         original_gene_seq_length = sum(len(g.raw_string) for g in chain_genes if g.raw_string)
-    elif is_gene:
+    elif isinstance(result, Gene):
         raw_gene_name_matches_normalized = lower_raw_string == result.name.lower()
-        original_gene_seq_length = len(result.raw_string)
+        original_gene_seq_length = len(result.raw_string) if result.raw_string else 0
     else:
         raw_gene_name_matches_normalized = False
         original_gene_seq_length = 0
 
-    if is_allele:
+    if isinstance(result, Allele):
         allele_fields = result.allele_fields
-    elif is_class2_pair and alpha_is_allele and beta_is_allele:
+    elif isinstance(result, Pair) and alpha_is_allele and beta_is_allele:
         allele_fields = result.alpha.allele_fields + result.beta.allele_fields
     else:
         allele_fields = ()
@@ -168,8 +184,14 @@ def sort_key(result: Result):
         allele_fields_normal = False
 
     num_alleles_in_haplotype_or_serotype = 0
-    if is_serotype or is_haplotype:
+    if isinstance(result, (Serotype, Haplotype)):
         num_alleles_in_haplotype_or_serotype = len(result.alleles)
+
+    is_populated_locus_restricted_haplotype = (
+        isinstance(result, Haplotype)
+        and result.locus_restriction is not None
+        and bool(result.alleles)
+    )
 
     return (
         # Penalize serotypes that look like alleles (B3901, A2403, etc.)
@@ -191,7 +213,7 @@ def sort_key(result: Result):
         # must not depend on optional singleton collapse producing a Pair.
         # Exact written matches above still win; ordinary/empty haplotypes
         # keep their existing priority below genes and serotypes.
-        (is_haplotype and result.locus_restriction is not None and bool(result.alleles)),
+        is_populated_locus_restricted_haplotype,
         is_gene,
         raw_gene_name_matches_normalized,
         num_allele_fields,

@@ -13,7 +13,7 @@ from typing import Any
 
 import argcomplete
 
-from .cli_help import HelpArgumentParser, style_table_header
+from .cli_help import HelpArgumentParser, set_arg_completer, style_table_header
 from .version import __version__
 
 COLUMN_NAMES = (
@@ -185,7 +185,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         nargs="*",
         help="MHC names to parse. If omitted, non-empty lines are read from stdin.",
     )
-    names_arg.completer = complete_top_level_names  # type: ignore[attr-defined]
+    set_arg_completer(names_arg, complete_top_level_names)
     parser.add_argument(
         "--version",
         action="version",
@@ -217,7 +217,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         metavar="Allele,Gene,Pair",
         help="Only accept these comma-separated result class names.",
     )
-    result_types_arg.completer = complete_result_type_names  # type: ignore[attr-defined]
+    set_arg_completer(result_types_arg, complete_result_type_names)
     parser.add_argument(
         "--class",
         dest="mhc_class",
