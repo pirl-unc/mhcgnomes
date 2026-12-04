@@ -24,7 +24,7 @@
 Before considering any code change complete, you MUST:
 
 1. **Run `./format.sh`** - Auto-format all code
-2. **Run `./lint.sh`** - Verify linting passes (this runs both `ruff check` and `ruff format --check`)
+2. **Run `./lint.sh`** - Verify linting passes (this runs `ruff check`, `ruff format --check`, and `ty check`)
 3. **Run `./test.sh`** - Verify all tests pass
 
 Do not tell the user you are "done" or that changes are "complete" until all three of these pass.
@@ -32,7 +32,7 @@ Do not tell the user you are "done" or that changes are "complete" until all thr
 ## Scripts
 
 - `./format.sh` - Formats code with ruff (run this first)
-- `./lint.sh` - Checks linting and formatting (must pass). **Always use this for linting if it exists.**
+- `./lint.sh` - Checks linting, formatting, and static types with ruff + ty (must pass). **Always use this for linting if it exists.**
 - `./test.sh` - Runs pytest with coverage (must pass)
 - `./deploy.sh` - Deploys to PyPI (gates on lint.sh and test.sh). **Always use this for deploying if it exists.**
 - `./develop.sh` - Installs package in development mode

@@ -40,6 +40,7 @@ from .mhc_class import MhcClass
 from .mhc_class_helpers import class1_subtypes, class2_subtypes
 from .mutation import Mutation
 from .non_mhc_genes import is_non_mhc_gene_name
+from .normalizing_dictionary import NormalizingDictionary
 from .pair import Pair, infer_class2_alpha_chain
 from .parsing_helpers import (
     contains_any_letters,
@@ -252,10 +253,8 @@ def _build_heterodimer_pair(first: Result, second: Result) -> Pair | None:
     """
     if first is None or second is None:
         return None
-    if type(first) not in (Allele, AccessionedAllele, Gene) or type(second) not in (
-        Allele,
-        AccessionedAllele,
-        Gene,
+    if not isinstance(first, (Allele, AccessionedAllele, Gene)) or not isinstance(
+        second, (Allele, AccessionedAllele, Gene)
     ):
         return None
     if getattr(first, "gene", None) is None or getattr(second, "gene", None) is None:
@@ -635,7 +634,7 @@ class Parser:
     def find_matching_name_and_parse_alleles(
         self,
         query_name: str,
-        name_to_alleles_dict: Mapping[str, Sequence[str]],
+        name_to_alleles_dict: NormalizingDictionary,
         species: Species,
         use_allele_aliases: bool | None = None,
     ):
@@ -1197,6 +1196,10 @@ class Parser:
         if contains_whitespace(str_after_species):
             return []
 
+        species_obj = Species.get(species) if isinstance(species, str) else species
+        if species_obj is None:
+            return []
+
         # A curated non-MHC gene name is never split into a locus plus an
         # allele suffix. "Kdm5d" under a mouse species would otherwise become
         # H2-K*dm5d -- the real locus K, with everything after it read as an
@@ -1209,7 +1212,7 @@ class Parser:
         stripped_token = self.strip_extra_chars(str_after_species)
         if (
             is_non_mhc_gene_name(stripped_token)
-            and species.find_matching_gene_name(stripped_token) is None
+            and species_obj.find_matching_gene_name(stripped_token) is None
         ):
             return []
 
@@ -1218,7 +1221,7 @@ class Parser:
         def add_to_candidates(gene_name, str_after_gene):
             str_after_gene = self.strip_extra_chars(str_after_gene)
             if len(gene_name) > 0:
-                gene = Gene.get(species, gene_name)
+                gene = Gene.get(species_obj, gene_name)
                 if gene:
                     candidates.append((gene, str_after_gene))
 
@@ -1233,7 +1236,7 @@ class Parser:
             # methods for identifying the gene name
             candidates.extend(
                 self.parse_gene_candidates_from_prefixes(
-                    species, self.strip_extra_chars(str_after_species)
+                    species_obj, self.strip_extra_chars(str_after_species)
                 )
             )
 
@@ -1247,7 +1250,7 @@ class Parser:
             regex_match = Parser.compact_gene_and_allele_regex.fullmatch(str_after_species)
             if regex_match:
                 gene_name, str_after_gene = regex_match.groups()
-                longer_exact_gene = species.find_matching_gene_name(
+                longer_exact_gene = species_obj.find_matching_gene_name(
                     self.strip_extra_chars(str_after_species[:-1])
                 )
                 if longer_exact_gene is None:
@@ -1715,29 +1718,28 @@ class Parser:
         """
         if parse_candidate is None:
             return None
-        t = type(parse_candidate)
         transformed = None
-        if t in (Serotype, Haplotype):
+        if isinstance(parse_candidate, (Serotype, Haplotype)):
             old_alleles = parse_candidate.alleles
             new_alleles = self.transform_parse_candidates(old_alleles)
             if old_alleles != new_alleles:
                 transformed = parse_candidate.copy(alleles=new_alleles)
-            if (self.collapse_singleton_haplotypes and t is Haplotype) or (
-                self.collapse_singleton_serotypes and t is Serotype
+            if (self.collapse_singleton_haplotypes and isinstance(parse_candidate, Haplotype)) or (
+                self.collapse_singleton_serotypes and isinstance(parse_candidate, Serotype)
             ):
                 if transformed is None:
                     transformed = parse_candidate.collapse_if_possible()
                 else:
                     transformed = transformed.collapse_if_possible()
-        elif t is Pair:
+        elif isinstance(parse_candidate, Pair):
             alpha = self.transform_parse_candidate(parse_candidate.alpha)
             beta = self.transform_parse_candidate(parse_candidate.beta)
             if alpha != parse_candidate.alpha or beta != parse_candidate.beta:
                 transformed = Pair.get(alpha, beta, raw_string=parse_candidate.raw_string)
-        elif t in (AlleleWithoutGene, Allele):
+        elif isinstance(parse_candidate, (AlleleWithoutGene, Allele)):
             raw_string = parse_candidate.raw_string
             species = parse_candidate.species
-            if t is Allele:
+            if isinstance(parse_candidate, Allele):
                 gene = parse_candidate.gene
                 gene_name = gene.name
                 # Preserve class context when alias resolution strips the
@@ -1776,7 +1778,11 @@ class Parser:
                         target_allele_name=new_allele_name,
                         raw_string=raw_string,
                     )
-            if transformed is not None and t is Allele and parse_candidate.is_mutant:
+            if (
+                transformed is not None
+                and isinstance(parse_candidate, Allele)
+                and parse_candidate.is_mutant
+            ):
                 if type(transformed) is Allele:
                     transformed = transformed.copy(mutations=parse_candidate.mutations)
                 else:
@@ -1977,7 +1983,7 @@ class Parser:
     def parse_gene_without_species(
         self,
         gene_name: str,
-        default_species: Sequence | str | None = None,
+        default_species: Species | str | None = None,
         strict_default_species: bool = False,
         raw_gene_name: str | None = None,
     ):
@@ -2366,17 +2372,19 @@ class Parser:
         return self.adjust_raw_strings(parse_candidates, raw_string=raw_string)
 
     def restrict_result_type_if_possible(
-        self, results: Sequence[Result], preferred_types: Sequence[type]
+        self, results: Sequence[Result], preferred_types: type | Iterable[type]
     ):
         """
         Filter results to any of given types, as long as some results remain.
         Otherwise return all results.
         """
-        if type(preferred_types) not in (list, set, tuple):
-            preferred_types = [preferred_types]
-        if type(preferred_types) is not tuple:
-            preferred_types = tuple(preferred_types)
-        filtered_results = [result for result in results if isinstance(result, preferred_types)]
+        if isinstance(preferred_types, type):
+            preferred_types_tuple: tuple[type, ...] = (preferred_types,)
+        else:
+            preferred_types_tuple = tuple(preferred_types)
+        filtered_results = [
+            result for result in results if isinstance(result, preferred_types_tuple)
+        ]
         if filtered_results:
             return filtered_results
         else:
@@ -3221,7 +3229,7 @@ class Parser:
         self,
         name: str,
         default_species: Species | str | None = DEFAULT_SPECIES_PREFIX,
-    ) -> tuple[list[AccessionedAllele], bool, bool]:
+    ) -> tuple[list[AccessionedAllele] | list[Pair], bool, bool]:
         """Parse explicit accession-backed MHC identifiers (#309).
 
         Returns ``(candidates, matched_accession_syntax, has_explicit_species)``.
@@ -3459,8 +3467,8 @@ class Parser:
         name: str,
         infer_class2_pairing: bool = INFER_CLASS2_PAIRING,
         default_species: Species | str | None = DEFAULT_SPECIES_PREFIX,
-        preferred_result_types: type | Iterable[type] | None = None,
-        required_result_types: type | Iterable[type] | None = None,
+        preferred_result_types: tuple[type, ...] | None = None,
+        required_result_types: tuple[type, ...] | None = None,
         only_class1: bool = False,
         only_class2: bool = False,
         max_allele_fields: int | None = None,

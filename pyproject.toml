@@ -39,6 +39,8 @@ dev = [
     # Keep pinned in lockstep with .pre-commit-config.yaml so local ./lint.sh,
     # CI, and pre-commit run the same Ruff ruleset (#259).
     "ruff==0.16.10",
+    "ty>=1.1,<2",
+    "pandas-stubs>=3,<4",
     "pre-commit",
     "coveralls",
     # pandas reads the IPD-IMGT/HLA Dictionary through openpyxl. Needed so
@@ -131,6 +133,16 @@ ignore = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["mhcgnomes"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["mhcgnomes"]
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

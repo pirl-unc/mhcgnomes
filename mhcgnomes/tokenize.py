@@ -129,7 +129,7 @@ def split_and_extract_attributes(s):
     attributes = {}
     found_first_attribute = False
     attribute_key_in_progress = None
-    attribute_values_in_progress = None
+    attribute_values_in_progress: list[str] = []
 
     for part in parts:
         if part.count("=") == 1:

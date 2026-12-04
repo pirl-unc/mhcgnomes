@@ -72,7 +72,7 @@ class Mutation(Result):
     def fields(self):
         return ("pos", "aa_original", "aa_mutant")
 
-    def to_string(self):
+    def to_string(self, include_species=True, use_old_species_prefix=False):
         return f"{self.aa_original}{self.pos}{self.aa_mutant}"
 
     mutation_regex = re.compile(r"([a-yA-Y])(\d+)([a-yA-Y])")

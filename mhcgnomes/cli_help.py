@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import sys
+from typing import Any
 
 OPTION_PATTERN = re.compile(r"(?<![\w-])(--[a-zA-Z][\w-]*|-[a-zA-Z])\b")
 
@@ -98,3 +99,8 @@ class HelpArgumentParser(argparse.ArgumentParser):
     def print_help(self, file=None):
         stream = sys.stdout if file is None else file
         self._print_message(style_help(self.format_help(), stream), stream)
+
+
+def set_arg_completer(action: Any, completer: Any) -> None:
+    """Attach an argcomplete ``completer`` callback to an argparse ``Action``."""
+    action.completer = completer

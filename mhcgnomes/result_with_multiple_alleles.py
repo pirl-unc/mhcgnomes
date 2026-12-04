@@ -45,7 +45,9 @@ class ResultWithMultipleAlleles(ResultWithSpecies):
             if type(allele) is Gene:
                 genes.append(allele)
             elif getattr(allele, "has_gene", False):
-                genes.append(allele.gene)
+                allele_gene = getattr(allele, "gene", None)
+                if allele_gene is not None:
+                    genes.append(allele_gene)
         unique_genes = tuple(unique(genes))
         self._set_field(self, "genes", unique_genes)
         inferred_species = unique([gene.species for gene in unique_genes])
