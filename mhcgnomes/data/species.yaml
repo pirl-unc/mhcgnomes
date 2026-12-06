@@ -5110,6 +5110,13 @@ Callithrix sp.:
         - DQB1
         - DQB2
       DR:
+        # NCBI RefSeq NP_001257840.1 (NM_001270911.2, GeneID 100385427,
+        # CAJA-DRA; PMID 25243066) and UniProt U3E867 (EMBL GAMS01004971 /
+        # GAMR01008577) establish a full-length 254 aa Class II DR alpha chain
+        # in Callithrix jacchus (#360). Placed on Callithrix sp. alongside
+        # DRB/DRB1 so Callithrix jacchus (Caja) inherits it like the rest of
+        # the genus gene repertoire.
+        - DRA
         - DRB
         - DRB1
       DP:

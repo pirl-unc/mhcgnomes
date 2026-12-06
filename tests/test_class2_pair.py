@@ -105,6 +105,8 @@ def test_infer_class2_alpha_chain_leaves_class1_unchanged():
         ("BoLA-DRB3*001:01", "DRA"),
         ("Mamu-DRB1*03:03", "DRA"),
         ("Mamu-DRB*w2:01", "DRA"),
+        ("Caja-DRB1*03:01", "DRA"),
+        ("Caja-DRB*w12:01", "DRA"),
         # DQ locus
         ("Patr-DQB1*02:01", "DQA1"),
         ("BoLA-DQB*013:01", "DQA"),
