@@ -1,6 +1,6 @@
 import pytest
 
-from mhcgnomes import Allele, Gene, Species, parse
+from mhcgnomes import Allele, Class2Locus, Gene, Pair, Species, parse
 
 from .common import eq_
 
@@ -156,3 +156,38 @@ def test_parse_nhp_pseudogene_alleles(allele_name, species_prefix, gene_name, fi
     eq_(allele.allele_fields, fields)
     assert allele.annotation_pseudogene
     assert allele.to_string().endswith("Ps")
+
+
+def test_caja_dra_gene_and_allele():
+    gene = parse("Caja-DRA", raise_on_error=True)
+    eq_(type(gene), Gene)
+    eq_(gene.species.prefix, "Caja")
+    eq_(gene.species.latin_name, "Callithrix jacchus")
+    eq_(gene.name, "DRA")
+    eq_(gene.mhc_class, "IIa")
+    assert gene.is_class2
+    assert gene.is_class2_alpha
+    eq_(gene.to_string(), "Caja-DRA")
+
+    allele = parse("Caja-DRA*01:01", raise_on_error=True)
+    eq_(type(allele), Allele)
+    eq_(allele.species.prefix, "Caja")
+    eq_(allele.gene.name, "DRA")
+    eq_(allele.allele_fields, ("01", "01"))
+    eq_(allele.mhc_class, "IIa")
+    assert allele.is_class2_alpha
+    eq_(allele.to_string(), "Caja-DRA*01:01")
+
+    genus_gene = parse("MaLA-DRA", raise_on_error=True)
+    eq_(type(genus_gene), Gene)
+    eq_(genus_gene.species.latin_name, "Callithrix sp.")
+    eq_(genus_gene.name, "DRA")
+
+    locus = Class2Locus.get("Caja", "DR")
+    assert locus is not None
+    eq_(locus.alpha_chain_gene_names, ["DRA"])
+
+    pair = parse("Caja-DRA*01:01/DRB1*03:01", raise_on_error=True)
+    eq_(type(pair), Pair)
+    eq_(pair.alpha.to_string(), "Caja-DRA*01:01")
+    eq_(pair.beta.to_string(), "Caja-DRB1*03:01")
