@@ -51,3 +51,18 @@ def test_test_sh_uses_python_module_for_pytest(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert marker.exists()
+
+
+def test_test_sh_refuses_unsafe_xdist_worker_override():
+    repo_dir = Path(__file__).resolve().parents[1]
+    env = dict(os.environ, TEST_SH_MAX="1", TEST_SH_MIN="1", TEST_SH_ALLOW_CONCURRENT="1")
+    result = subprocess.run(
+        ["bash", "test.sh", "-n", "auto"],
+        cwd=repo_dir,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 64
+    assert "refusing -n auto" in result.stderr
