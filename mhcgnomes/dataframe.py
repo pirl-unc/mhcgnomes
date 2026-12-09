@@ -3,6 +3,7 @@
 from . import function_api
 from .errors import ParseError
 from .parse_outcome import OUTCOME_COLUMNS, parse_outcome_to_row
+from .species import Species
 
 
 def dataframe_from_parsed_objects(parsed_objects, raise_on_error=True):
@@ -44,6 +45,9 @@ def dataframe_from_string_list(names, raise_on_error=True, **parse_kwargs):
     outcome columns. Empty input returns those common columns with zero rows.
     """
     rows = []
+    species = parse_kwargs.get("species")
+    if species is not None and Species.get(species) is None:
+        raise ParseError(f"Unknown species '{species}' passed to species= parameter")
     for option in ("required_result_types", "preferred_result_types"):
         if option in parse_kwargs:
             parse_kwargs[option] = function_api.normalize_result_types(parse_kwargs[option])

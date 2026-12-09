@@ -124,3 +124,13 @@ def test_species_results_keep_per_input_provenance_separate_from_the_ontology():
         assert result.species_source == "explicit"
     assert canonical.raw_string == "Homo sapiens"
     assert canonical.species_source is None
+
+
+def test_invalid_batch_species_raises_before_parsing_rows():
+    import pytest
+
+    from mhcgnomes import ParseError
+
+    for names in ([], ["HLA-A*02:01"]):
+        with pytest.raises(ParseError, match="Unknown species"):
+            dataframe_from_string_list(names, species="invalid species name", raise_on_error=False)
