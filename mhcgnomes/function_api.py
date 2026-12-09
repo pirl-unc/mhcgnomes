@@ -871,6 +871,18 @@ def infer_mhc_class(
     return result.mhc_class
 
 
+def _strict_species_constraint(species, default_species=DEFAULT_SPECIES_PREFIX, *, raise_on_error):
+    """Resolve species= and reject conflicts with the lenient default_species option."""
+    if species is None:
+        return None
+    if default_species != DEFAULT_SPECIES_PREFIX:
+        raise ValueError("Cannot specify both 'species' and 'default_species'")
+    expected = Species.get(species)
+    if expected is None and raise_on_error:
+        raise ParseError(f"Unknown species '{species}' passed to species= parameter")
+    return expected
+
+
 def parse(
     raw_string: str,
     default_species=DEFAULT_SPECIES_PREFIX,
@@ -990,17 +1002,10 @@ def parse(
         verbose=verbose,
     )
 
-    # species= is the strict form: the final result must have this species.
-    # default_species= is the lenient form: used only when the string
-    # doesn't specify a species.
-    # They are mutually exclusive.
-    if species is not None and default_species != DEFAULT_SPECIES_PREFIX:
-        raise ValueError("Cannot specify both 'species' and 'default_species'")
-
-    expected_species = Species.get(species) if species is not None else None
+    expected_species = _strict_species_constraint(
+        species, default_species, raise_on_error=raise_on_error
+    )
     if species is not None and expected_species is None:
-        if raise_on_error:
-            raise ParseError(f"Unknown species '{species}' passed to species= parameter")
         return None
     effective_default = species if species is not None else default_species
 
