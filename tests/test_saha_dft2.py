@@ -38,6 +38,7 @@ from .common import eq_
 def test_assigned_sahai_names(paper_name, canonical):
     allele = parse(paper_name, use_allele_aliases=True)
     eq_(allele.to_string(), canonical)
+    assert allele.is_allele_group is False
 
 
 @pytest.mark.parametrize(
@@ -157,3 +158,55 @@ def test_class_i_context_preserved_without_locus(paper_name, use_allele_aliases)
     if isinstance(result, AmbiguousAlleles):
         for allele in result.alleles:
             eq_(allele.mhc_class, "I")
+
+
+@pytest.mark.parametrize(
+    ("raw_name", "expected_gene", "expected_field"),
+    [
+        ("Saha-I*27", "I", "27"),
+        ("Saha-I*32", "I", "32"),
+        ("Saha-I*35", "I", "35"),
+        ("Saha-I*46", "I", "46"),
+        ("Saha-I*49", "I", "49"),
+        ("Saha-I*74", "I", "74"),
+        ("Saha-I*82", "I", "82"),
+        ("Saha-I*88", "I", "88"),
+        ("Saha-I*90", "I", "90"),
+        ("Saha-I*UK", "I", "UK"),
+        ("Saha-I*uk", "I", "UK"),
+        ("Saha-UA*35", "UA", "35"),
+        ("Saha-UA*46", "UA", "46"),
+        ("Saha-UB*90", "UB", "90"),
+        ("Saha-UC*27", "UC", "27"),
+        ("Saha-UD*32", "UD", "32"),
+    ],
+)
+def test_saha_single_field_known_alleles_are_exact_molecules(
+    raw_name, expected_gene, expected_field
+):
+    """Gastaldello 2021 / Caldwell 2018 single-field SahaI* alleles resolve as known exact molecules (#364)."""
+    from mhcgnomes import Allele, Species
+
+    saha = Species.get("Saha")
+    assert saha is not None
+    assert saha.get_known_allele(expected_gene, expected_field) == (
+        expected_gene,
+        expected_field,
+    )
+    allele = parse(raw_name, use_allele_aliases=False)
+    assert isinstance(allele, Allele)
+    eq_(allele.gene_name, expected_gene)
+    eq_(allele.allele_fields, (expected_field,))
+    assert allele.is_allele_group is False
+
+
+def test_unregistered_saha_single_field_numeric_name_stays_allele_group():
+    """Unregistered single-field numeric Saha-I* numbers remain conservative allele groups (#364)."""
+    from mhcgnomes import Allele, Species
+
+    saha = Species.get("Saha")
+    assert saha is not None
+    assert saha.get_known_allele("I", "999") is None
+    allele = parse("Saha-I*999", use_allele_aliases=False)
+    assert isinstance(allele, Allele)
+    assert allele.is_allele_group is True
