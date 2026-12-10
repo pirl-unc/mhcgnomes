@@ -1,104 +1,78 @@
+# AGENTS.md — mhcgnomes
+
+Guide for coding agents working in `mhcgnomes`. Read this before touching code.
+---
+
 ## Golden Rules
 
-1. **Never commit to `main`.** Always `git checkout -b <feature-branch>` before editing. Land via PR.
-2. **Every PR bumps the version.** Even doc-only PRs — at minimum a patch bump.
-   Edit `mhcgnomes/version.py` in the PR itself, then run `./deploy.sh` (no
-   arguments) from a clean `main` after it merges: it lints, tests, builds, and
-   pushes the tag. See `docs/releasing.md`. `deploy.sh <version>` does not
-   exist — `deploy.py` takes no positional version, and because `deploy.sh`
-   runs lint and tests first, invoking it that way burns the full suite before
-   failing on argument parsing (#152).
-3. **"Done" means merged AND deployed to PyPI** — never stop at merge. After a
-   PR merges, run `./deploy.sh` from a clean main. Skipping deploy = task not
-   done. `deploy.sh` now checks: it waits for PyPI to have the version and
-   **exits 3** if it does not, printing the `twine upload` command for the
-   artifacts already built. Do not re-run `deploy.sh` after that — the tag is
-   already pushed and it will stop on it (#152, #83).
-4. **File problems as issues, don't silently work around them.** If you hit a bug here or in a sibling openvax/pirl-unc repo, open a GitHub issue on the correct repo and link it from the PR.
-5. **After a PR ships, look for the next block of work.** Read open issues across the relevant openvax repos, group by dependency + urgency. Prefer *foundational* changes that unblock multiple downstream improvements; otherwise chain the smallest independent improvements.
-
+1. **Never commit to `main`.** Always `git checkout -b <feature-branch>` before editing and land via PR.
+2. **Every PR bumps the version.** Even doc-only or tooling PRs get at minimum a patch bump in `mhcgnomes/version.py`, committed in the PR itself.
+3. **"Done" means merged AND deployed to PyPI.** Never stop at merge. After CI is green and the PR merges, pull a clean `main` and run `./deploy.sh` with **no arguments** (`deploy.py` takes no positional version and burns the full test suite before failing on arg parsing — see `#152` and `docs/releasing.md`). If `deploy.sh` exits 3 waiting for PyPI, follow the printed `twine upload` command rather than re-running `deploy.sh` (the tag is already pushed — `#152`, `#83`). Verify the new version is live on PyPI (`pip index versions mhcgnomes`). Skipping deploy = task not done.
+4. **File problems as issues — don't silently work around them.** If you hit a bug here or in a sibling OpenVax / PIRL-UNC repo, open a GitHub issue on the owning repo and link it from the PR.
+5. **After a PR ships, triage and look for the next block of work.** Close superseded issues as you notice them, then read open issues across the relevant OpenVax repos and prioritize foundational changes that unblock downstream libraries.
 ---
 
-## Before Completing Any Task
+## OpenVax Ecosystem Standards
 
-Before considering any code change complete, you MUST:
-
-1. **Run `./format.sh`** - Auto-format all code
-2. **Run `./lint.sh`** - Verify linting passes (this runs `ruff check`, `ruff format --check`, and `ty check`)
-3. **Run `./test.sh`** - Verify all tests pass
-
-Do not tell the user you are "done" or that changes are "complete" until all three of these pass.
-
-## Scripts
-
-- `./format.sh` - Formats code with ruff (run this first)
-- `./lint.sh` - Checks linting, formatting, and static types with ruff + ty (must pass). **Always use this for linting if it exists.**
-- `./test.sh` - Runs pytest with coverage (must pass)
-- `./deploy.sh` - Deploys to PyPI (gates on lint.sh and test.sh). **Always use this for deploying if it exists.**
-- `./develop.sh` - Installs package in development mode
-
-## Code Style
-
-- Use ruff for formatting and linting
-- Configuration is in `pyproject.toml` under `[tool.ruff]`
-- Ruff version is pinned identically in `pyproject.toml` (`[project.optional-dependencies].dev`) and `.pre-commit-config.yaml` so local `./lint.sh`, CI, and pre-commit agree (#259); for intentional upgrades, bump both pins in the same PR and re-run `./format.sh && ./lint.sh`
-- Line length: 100 characters
-- Target Python version: 3.11+
-
+- **Universal dependency floors**: Python **3.11+**, **NumPy 2+ (`numpy>=2,<3`)**, and **Pandas 3+ (`pandas>=3,<4`)** (for packages that use NumPy/Pandas). Do not add or preserve Python <3.11, NumPy 1.x, or Pandas 2.x compatibility shims.
+- **Reuse shared OpenVax libraries**:
+  - Use **`datacache`** for downloading, caching, and managing external files or datasets — do not reimplement ad-hoc download/cache logic.
+  - Use **`mhcgnomes`** for parsing, normalizing, and classifying MHC allele, gene, and species names — never use `startswith("HLA-")` or string/regex hacks (alleles are not always human).
+  - Reuse sibling OpenVax libraries (`pyensembl`, `varcode`, `isovar`, `mhctools`, `topiary`, `mhcseqs`, `gtfparse`, `serializable`, `orfdata`, `oncoref`, etc.) rather than duplicating their logic downstream.
+- **Simple Python API + thin CLI**: Design a clean, composable Python API first, and expose user workflows through the `mhcgnomes` CLI calling that API. Avoid proliferating one-off scripts in `scripts/` or the repo root — promote reusable workflows into the library API and CLI, and delete superseded one-offs.
+- **Living Technical Report & Preprints**:
+  - Maintain a **living Technical Report** (e.g., `docs/technical-report.md` or `docs/technical-report/`) covering architecture, scientific methods, data sources, benchmarks/validation, and design decisions. Stamp it with the **package version and date** whenever updated so it stays synchronized with the code.
+  - Keep **preprints** (e.g., `preprints/<YYYY-MM-DD>-<slug>/` or `paper/`) as frozen, dated point-in-time snapshots for bioRxiv/JOSS/journal submissions. Do not retroactively mutate a published preprint snapshot to track later code changes — evolve the living Technical Report instead and cut a new dated snapshot when preparing a new submission or revision.
 ---
 
-## Workflow Orchestration
+## Code Style & Testing (OpenVax Conventions)
 
-### 1. Upfront Planning
-- For ANY non-trivial task (3+ steps or architectural decisions): write a detailed spec before touching code
-- If something goes sideways, STOP and re-plan immediately — don't keep pushing
-- Use planning/verification steps, not just building
-- Write detailed specs upfront to reduce ambiguity
-
-### 2. Self-Improvement Loop
-- After ANY correction from the user: update `tasks/lessons.md` with the pattern
-- Write rules for yourself that prevent the same mistake
-- Ruthlessly iterate on these lessons until mistake rate drops
-- Review lessons at session start for relevant project
-
-### 3. Verification Before Done
-- Never mark a task complete without proving it works
-- Diff behavior between the latest code and your changes when relevant
-- Ask yourself: "Would a staff engineer approve this?"
-- Run tests, check logs, demonstrate correctness
-
-### 4. Demand Elegance (Balanced)
-- For non-trivial changes: pause and ask "is there a more elegant way?"
-- If a fix feels hacky: "Knowing everything I know now, implement the elegant solution"
-- Skip this for simple, obvious fixes — don't over-engineer
-- Challenge your own work before presenting it
-
-### 5. Autonomous Bug Fixing
-- When given a bug report: just fix it. Don't ask for hand-holding
-- Point at logs, errors, failing tests — then resolve them
-- Zero context switching required from the user
-- Fix failing unit tests without being told how
-
+- **Design**: Prefer small, focused modules organized around domain concepts, clean pure functions, and lightweight immutable/slotted value objects (`dataclass(frozen=True)`, `__slots__`, or `Serializable`) over deep inheritance or speculative abstractions. Keep diffs small and blast radius minimal; find root causes and remove legacy workarounds decisively.
+- **Public API**: Export reusable domain logic explicitly from `mhcgnomes/__init__.py` (`__all__`) with **NumPy-style docstrings** (`Parameters` / `Returns`). Use `logging.getLogger(__name__)` rather than `print()` in library code.
+- **Testing** (pre-LLM OpenVax style):
+  - Write plain top-level `def test_*():` pytest functions with plain `assert` statements — avoid `unittest.TestCase` and unnecessary `class Test*` wrappers.
+  - Prefer testing against real domain objects and small, realistic biological fixtures (under `tests/data/` or `tests/fixtures/`) over heavy `unittest.mock.patch` mocking of internals.
+  - Include a regression test for every bugfix where feasible.
+  - Avoid tautological tests (e.g., reasserting `pyproject.toml` dependency lists or checking only that a symbol is exported without exercising its behavior).
+- **Scientific domain knowledge**: Before changing code or curated data that expresses immunology or genomics semantics, check primary sources (papers, IPD-MHC, IMGT/HLA, UniProt, GenBank, Ensembl/GTF specs). If existing code contradicts primary literature, flag the inconsistency rather than guessing.
 ---
 
-## Task Management
+## Design Preferences & Anti-Slop Rules
 
-1. **Plan First**: Write plan to `tasks/todo.md` with checkable items
-2. **Verify Plan**: Check in before starting implementation
-3. **Track Progress**: Mark items complete as you go
-4. **Explain Changes**: High-level summary at each step
-5. **Document Results**: Add review section to `tasks/todo.md`
-6. **Capture Lessons**: Update `tasks/lessons.md` after corrections
-
+- **No private-helper sprawl or weird sidecars**: I hate private helpers: give real logic properly structured, non-private functions with clear responsibility and public APIs. Don't hide useful behavior in `_private` helpers, weird edge-case fields (like `_bind`), or random sidecar/top-level modules (put test/fixture builders under `tests/` or `data/`, not package root).
+- **Kill dead shims, empty extras, and weird knobs**: Don't keep empty `pyproject.toml` extras, legacy aliases, or bizarre flags (`allow_ambiguous`, `--help-all` when `--help` should already show it) "just in case." Don't be lazy and hide behind frozen-hash/receipt excuses to keep ugly or misleading names; care about clean, uniform scientific semantics over hash ceremony.
+- **Real data subsets & biological sanity checks**: Synthetic unit tests miss real bugs. Add compact unit tests on real data subsets and sanity-check rules against canonical positive controls (e.g., any rule system that throws out a clinically validated positive like PRAME is being too cautious). Get rid of wasted, pointless, or brittle wall-clock tests.
+- **Fail early and loudly**: Never silently drop, misalign, or fall back when inputs fall outside what's supported; keep machine-parsed identifiers clean (no spaces or parens in FASTA/output names). Self-review every PR diff and check downstream OpenVax impact even when CI is green.
+- **Stop generating gigabytes of waste**: Clean up temporary worktrees, scratch clones, duplicate MkDocs builds, and multi-GB `output/` or `.cache/` folders inside repos and `/tmp`. Extract what you need and delete the rest; reuse `datacache` and shared caches instead of re-downloading per task.
+- **Version data separately & release bottom-up**: Version curated datasets as separate checksummed data releases (fetched via `datacache`) instead of coupling them to Python library versions. When changes span repos, merge and deploy upstream deps first (`datacache`/`gtfparse`/`serializable`/`mhcgnomes` -> `pyensembl`/`orfdata`/`mhctools` -> `varcode`/`isovar`/`topiary` -> `vaxrank`), and keep any shared dev venv clean and distinct from repo-local release environments.
+- **Don't be a slop machine (docs, figures, CLIs)**: De-slop prose: cut promotional hype (*"one-line change"*) and em-dash filler, and link/explain sibling packages and domain jargon on first mention. Keep living Technical Reports and preprints in Markdown -> PDF with independent, readable single-panel figures (not squished multi-panel grids). Keep CLI `--help` complete, naming consistent, and colors/tab-completion subtle and uniform across libraries.
 ---
 
-## Core Principles
+## Verification & Scripts
 
-- **Simplicity First**: Make every change as simple as possible. Impact minimal code.
-- **No Laziness**: Find root causes. No temporary fixes. Senior developer standards.
-- **Minimal Impact**: Changes should only touch what's necessary. Avoid introducing bugs.
+Before considering any task complete:
 
-## Scientific Domain Knowledge
+1. **`./format.sh`** — formats code with Ruff (line length 100)
+2. **`./lint.sh`** — runs `ruff check`, `ruff format --check`, and `ty check` (must pass)
+3. **`./test.sh`** — runs pytest with coverage (must pass)
+4. For a PR: **CI must be green on GitHub**, then merge, then **`./deploy.sh`** (no arguments).
+
+### Scripts
+
+- `./develop.sh` — creates `.venv` if needed and installs in editable mode
+- `./format.sh` — formats `mhcgnomes`, `scripts`, `tests`, `deploy.py`, `release_utils.py` with Ruff
+- `./lint.sh` — `ruff check`, `ruff format --check`, and `ty check`
+- `./test.sh` — pytest with coverage and RAM-capped worker count
+- `./deploy.sh` — takes **no arguments**; gates on `lint.sh` + `test.sh`, builds, tags, and verifies PyPI (see `docs/releasing.md`)
+---
+
+## Repo Specifics (mhcgnomes)
+
+- Ruff version is pinned identically in `pyproject.toml` (`[project.optional-dependencies].dev`) and `.pre-commit-config.yaml` so local `./lint.sh`, CI, and pre-commit agree (`#259`). For intentional upgrades, bump both pins in the same PR and re-run `./format.sh && ./lint.sh`.
+- Authoritative MHC nomenclature parser used across the entire OpenVax / PIRL-UNC stack.
+---
+
+## MHC Nomenclature & Curation Rules
 
 - **Read the literature. Always.** Before changing anything that expresses a
   scientific claim — a gene's class, a species' prefix, a parent-child
@@ -120,7 +94,7 @@ Do not tell the user you are "done" or that changes are "complete" until all thr
   bearing: `Bubalus bubalis` sits under `Bos sp.` despite being another genus,
   which two readers filed as a bug, but IPD-MHC files water buffalo in the BoLA
   group and detaching it would have broken every published `Bubu-*` class II
-  parse. Before changing a structure, check what depends on it -- what stops
+  parse. Before changing a structure, check what depends on it — what stops
   parsing, what test covers it, what the papers actually write.
 - **Do not generalize one exception into a model.** The buffalo edge is a real
   departure from taxonomy, but reading it as proof that the whole tree is
@@ -129,7 +103,7 @@ Do not tell the user you are "done" or that changes are "complete" until all thr
   rule; it does not replace it.
 - **An invariant you assert in prose has to be tested on every path.** The
   first fix for #122 blocked `NHP` from reaching humans through prefix
-  inheritance, and the PR said "`NHP-*` still cannot name it" -- but three
+  inheritance, and the PR said "`NHP-*` still cannot name it" — but three
   other things read the parent link, and `parse("NHP-E*01:01",
   species="Homo sapiens")` duly returned `HLA-E*01:01`. Before claiming a
   guarantee, enumerate the consumers of the thing you changed and test each
@@ -151,8 +125,6 @@ Do not tell the user you are "done" or that changes are "complete" until all thr
   the designation the runtime prefix silently broke every goldfish parse.
   Where they conflict, the attested side gets the prefix and the designation
   is recorded as `context only prefixes`.
-- **Flag inconsistencies**: if code expresses a scientific model at odds with
-  the literature, say so and file it rather than working around it.
 
 ### Authorities to check
 
@@ -161,7 +133,7 @@ for you, re-read the specific claim verbatim before acting on it — summaries
 invent plausible entries (a summary of the IPD-MHC group list reported "CLA =
 cat" and "CeLA = deer"; both are wrong — CLA is goat, CeLA is cetacean).
 
-| resource | authoritative for | where |
+| Resource | Authoritative for | Where |
 |---|---|---|
 | IPD-MHC | non-human species designations, prefixes, loci | `ebi.ac.uk/ipd/mhc/group/<CODE>/species` |
 | IMGT/HLA | human gene names and pseudogene status | `hla.alleles.org/genes/index.html` |
