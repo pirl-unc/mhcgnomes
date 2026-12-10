@@ -229,7 +229,9 @@ class Allele(ResultWithGene):
         - a field is a low-resolution group such as SLA-1*15XX, or
         - the name has a single numeric field (HLA-A*02, Mamu-A1*001), unless
           IMGT/HLA or IPD-MHC has a complete allele with that name
-          (HLA-MICA*001, Papa-B*03; listed in single_field_alleles.yaml).
+          (HLA-MICA*001, Papa-B*03; listed in single_field_alleles.yaml) or the
+          gene-specific single-field allele is curated in known_alleles.yaml
+          (e.g. Saha-I*35, Saha-UA*35).
 
         False for names with two or more fields, and for a single field that is
         not a number, such as the haplotype-letter names H2-K*b and RT1-A*a or
@@ -254,7 +256,9 @@ class Allele(ResultWithGene):
         if len(fields) != 1 or not _NUMERIC_FIELD.fullmatch(fields[0]):
             return False
         registry_names = single_field_allele_names().get((self.species.name, self.gene.name), ())
-        return fields[0] not in registry_names
+        if fields[0] in registry_names:
+            return False
+        return self.species.get_known_allele(self.gene.name, fields[0]) is None
 
     @property
     def name(self):

@@ -73,11 +73,36 @@ BoLA:
     gb1.7: ~
     amani.1: ~
 Saha:
+  # Sequence-level single-field Tasmanian devil (Sarcophilus harrisii) MHC class I
+  # alleles (Siddle et al. 2010, PMID 20219742; Caldwell et al. 2018, PMCID
+  # PMC6092122; Gastaldello et al. 2021, PMID 33460454 / PMCID PMC8114214) (#364).
+  # Locus-assigned forms follow Caldwell Table 1; `I` entries register the
+  # literature placeholder shorthand so both Saha-I*NN and locus-resolved
+  # Saha-U{A,B,C,D}*NN distinguish sequence-level alleles from 2-digit groups.
+  UA:
+    - "35"
+    - "46"
+  UB:
+    - "90"
+  UC:
+    - "27"
+  UD:
+    - "32"
+  I:
+    - "27"
+    - "32"
+    - "35"
+    - "46"
+    - "49"
+    - "74"
+    - "82"
+    - "88"
+    - "90"
+    - "UK"
   # Parsing components for Caldwell et al.'s compound labels "SahaI*49/82"
   # and "SahaI*74/88" (2018, PMCID PMC6092122). The corresponding historical
   # records are GenBank GQ411457, GQ411490, GQ411482, and JN389436; they are
-  # not IPD-MHC entries. These numbers never appear alone in Caldwell and are
-  # not endorsed here as standalone names.
+  # not IPD-MHC entries.
   ~:
     - "49"
     - "74"
