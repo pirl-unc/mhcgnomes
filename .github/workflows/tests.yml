@@ -48,14 +48,18 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev]" pytest-xdist
 
       - name: Run unit tests
         run: |
-          pytest tests/ -v --cov=mhcgnomes --cov-report=xml
+          if [ "${{ matrix.python-version }}" = "3.14" ]; then
+            COVERAGE_CORE=sysmon pytest tests/ -v -n 4 --max-worker-restart=0 --cov=mhcgnomes --cov-report=xml
+          else
+            pytest tests/ -v -n 4 --max-worker-restart=0
+          fi
 
       - name: Upload coverage to Coveralls
-        if: matrix.python-version == '3.11'
+        if: matrix.python-version == '3.14'
         uses: coverallsapp/github-action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
