@@ -230,3 +230,18 @@ def test_sharing_a_common_ancestor_is_not_the_same_predicate():
     root = Species.get_by_latin_name("Gnathostomata sp.")
     assert root.is_ancestor_of(human) and root.is_ancestor_of(carp)
     assert not human.compatible_with(carp)
+
+
+@pytest.mark.parametrize("prefix,source", [("HLA-", "explicit"), ("", "default")])
+@pytest.mark.parametrize("resolve_first", [False, True])
+def test_restricted_pair_keeps_species_provenance(prefix, source, resolve_first):
+    raw = prefix + "DQA1*01:01:01/DQB1*05:01:01"
+    pair = parse(raw)
+    if resolve_first:
+        assert pair.species_source == source
+    short = pair.restrict_allele_fields(2)
+    assert short != pair
+    assert short.raw_string == raw
+    assert short.species_source == source
+    assert short.species_from_input == (source == "explicit")
+    assert short.restrict_allele_fields(2).species_source == source

@@ -155,7 +155,7 @@ class Pair(ResultWithMhcClass):
             num_fields=num_fields, drop_annotations=drop_annotations, drop_mutations=drop_mutations
         )
         if alpha != self.alpha or beta != self.beta:
-            return Pair.get(alpha=alpha, beta=beta, raw_string=self.raw_string)
+            return self.copy(alpha=alpha, beta=beta)
         else:
             return self
 
