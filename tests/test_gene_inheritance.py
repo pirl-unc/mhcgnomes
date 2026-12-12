@@ -304,9 +304,20 @@ class TestRootTransportGenesAndAliases:
     def test_all_species_inherit_root_transport_and_dm_genes(self, latin):
         sp = Species.get(latin)
         assert sp is not None
-        for gene_name in ["DMA", "DMB", "TAP1", "TAP2", "TAP-L", "TAPBP", "B2M"]:
+        for gene_name in ["TAP1", "TAP2", "TAP-L", "TAPBP", "B2M"]:
             assert sp.find_matching_gene_name(gene_name) is not None, (latin, gene_name)
-        assert sp.find_matching_class2_locus_name("DM") is not None, latin
+        absent_classes = set(raw_species_dict.get(latin, {}).get("absent mhc classes") or ())
+        lacks_class_ii = bool(absent_classes & {"II", "IIb"})
+        if lacks_class_ii:
+            # Gadiformes (e.g. Gadus morhua) lost MHC class II and DM
+            # (Star et al., Nature 2011, PMID 21832995).
+            for gene_name in ["DMA", "DMB"]:
+                assert sp.find_matching_gene_name(gene_name) is None, (latin, gene_name)
+            assert sp.find_matching_class2_locus_name("DM") is None, latin
+        else:
+            for gene_name in ["DMA", "DMB"]:
+                assert sp.find_matching_gene_name(gene_name) is not None, (latin, gene_name)
+            assert sp.find_matching_class2_locus_name("DM") is not None, latin
 
     @pytest.mark.parametrize(
         "alias, expected",

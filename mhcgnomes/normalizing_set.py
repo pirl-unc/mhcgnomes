@@ -63,6 +63,12 @@ class NormalizingSet:
         self.item_to_original[normalized] = extra_item
         self.items.add(normalized)
 
+    def discard(self, item):
+        self._check_mutable()
+        normalized = self.normalize_fn(item)
+        self.items.discard(normalized)
+        self.item_to_original.pop(normalized, None)
+
     def update(self, extra_items):
         self._check_mutable()
         for original in extra_items:

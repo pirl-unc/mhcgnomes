@@ -1457,6 +1457,7 @@ latin_name_to_own_gene_names = {}
 # -- tests/test_ontology_hygiene.py checks that each key has one (#139).
 SPECIES_ENTRY_KEYS = frozenset(
     {
+        "absent mhc classes",
         "context only prefixes",
         "gene families",
         "gene properties",
@@ -1591,6 +1592,48 @@ def create_species_for_latin_name(latin_name):
         class2_locus_to_gene_names = parent_species.class2_locus_to_gene_names.map_values(set)
         class2_gene_name_to_chain_type = parent_species.class2_gene_name_to_chain_type.copy()
 
+    raw_absent_mhc_classes = species_info.get("absent mhc classes")
+    absent_mhc_classes: set[str] = set()
+    if raw_absent_mhc_classes is not None:
+        if not isinstance(raw_absent_mhc_classes, list) or not raw_absent_mhc_classes:
+            raise ValueError(f"'absent mhc classes' of '{latin_name}' must be a non-empty list")
+        allowed_absent = valid_class_restrictions | {"other"}
+        for raw_cls in raw_absent_mhc_classes:
+            cls_str = str(raw_cls)
+            if cls_str not in allowed_absent:
+                raise ValueError(
+                    f"Unknown MHC class '{cls_str}' in 'absent mhc classes' of '{latin_name}'; "
+                    f"expected one of {sorted(allowed_absent)}"
+                )
+            if cls_str == "I":
+                absent_mhc_classes.update(class1_restrictions)
+            elif cls_str == "II":
+                absent_mhc_classes.update(class2_restrictions)
+            else:
+                absent_mhc_classes.add(cls_str)
+
+        removed_genes = {
+            gene_name
+            for gene_name, mhc_class in gene_name_to_mhc_class.items()
+            if mhc_class in absent_mhc_classes
+        }
+        for gene_name in removed_genes:
+            gene_names.discard(gene_name)
+            gene_name_to_mhc_class.pop(gene_name, None)
+            gene_name_to_properties.pop(gene_name, None)
+            class2_gene_name_to_chain_type.pop(gene_name, None)
+        for locus in list(class2_locus_to_gene_names.keys()):
+            remaining = class2_locus_to_gene_names[locus] - removed_genes
+            if remaining:
+                class2_locus_to_gene_names[locus] = remaining
+            else:
+                class2_locus_to_gene_names.pop(locus, None)
+                class2_loci.discard(locus)
+        for family_name in list(gene_family_name_to_gene_names.keys()):
+            members = gene_family_name_to_gene_names[family_name]
+            if any(member in removed_genes for member in members):
+                gene_family_name_to_gene_names.pop(family_name, None)
+
     # Genes this entry declares itself, as opposed to the ones it inherited
     # from parent_species above. Collected inside the same validated walk so it
     # cannot drift from gene_names: it sees exactly the class keys the loader
@@ -1598,6 +1641,11 @@ def create_species_for_latin_name(latin_name):
     own_gene_names = NormalizingSet()
 
     for mhc_class, mhc_class_members in species_info.get("genes", {}).items():
+        if mhc_class in absent_mhc_classes:
+            raise ValueError(
+                f"'{latin_name}' declares genes under MHC class '{mhc_class}' "
+                f"which is listed in 'absent mhc classes'"
+            )
         if mhc_class_members is None:
             raise ValueError(
                 f"Unexpected None in gene ontology for class '{mhc_class}' of '{latin_name}'"

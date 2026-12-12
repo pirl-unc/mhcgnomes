@@ -121,6 +121,12 @@ Gaga:
   Chi-B: BF2
   B-F: BF
   B-LB: BLB
+  # Halabi et al. / Kaufman, PLoS Biol 2021;19:e3001057 (PMID 33901176):
+  # BL1 and BL2 are shorthand for the two expressed chicken classical MHC class
+  # II molecules encoded by monomorphic BLA paired with polymorphic BLB1/BLB2
+  # (e.g. BL1*02, BL2*02).
+  BL1: BLB1
+  BL2: BLB2
   B-F-S: BF
   B-DMA: DMA
   B-DMB1: DMB1

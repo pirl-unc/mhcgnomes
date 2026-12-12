@@ -710,6 +710,15 @@ Triakis scyllium:
 Chiloscyllium plagiosum:
   ncbi_taxid: 36176
   clade: shark_ray
+Scyliorhinus canicula:
+  ncbi_taxid: 7830
+  clade: shark_ray
+Scyliorhinus torazame:
+  ncbi_taxid: 75743
+  clade: shark_ray
+Callorhinchus milii:
+  ncbi_taxid: 7868
+  clade: shark_ray
 Ovis sp.:
   ncbi_taxid: 9935
   clade: ungulate
