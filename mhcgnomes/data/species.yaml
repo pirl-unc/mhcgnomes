@@ -118,9 +118,20 @@ Actinopterygii sp.:
     I:
       - UA
       - UF
+      # Grimholt et al., BMC Evol Biol 2015;15:32 (PMID 25888517) and Grimholt,
+      # Biology 2016;5:6 (PMID 26797646) define the five teleost MHC class I
+      # lineages (U, Z, L, S, P). Z-lineage genes are present across all studied
+      # teleosts including Atlantic cod, salmonids, zebrafish, and neoteleosts.
+      - ZAA
     Ib:
       - UCA
       - UDA
+      # Nonclassical teleost L, S, and P MHC class I lineages (Grimholt et al.,
+      # BMC Evol Biol 2015;15:32, PMID 25888517; Dirscherl & Yoder,
+      # Immunogenetics 2015, PMID 26254596 for Gamo-Paa).
+      - LAA
+      - SAA
+      - PAA
     IIa:
       DA:
         - DAA
@@ -1292,7 +1303,6 @@ Danio rerio:
       - ULA
       - UMA
       - ZFA
-      - LAA
 ############################
 #
 # Medaka
@@ -1662,7 +1672,18 @@ Channa argus:
 Gadus morhua:
   parent: Actinopterygii sp.
   prefix: GaduMorh
+  other prefixes:
+    # Dirscherl & Yoder, Immunogenetics 2015 (PMID 26254596, PMC4547470) uses
+    # Gamo-Paa for the Atlantic cod P-lineage MHC class I locus following the
+    # Klein 2+2 rule (PMID 2329006).
+    - Gamo
   name: Atlantic cod
+  # Star et al., Nature 2011;477:207-210 (PMID 21832995) and Malmstrom et al.,
+  # Nat Genet 2016;48:1204-1210 (PMID 27548311) established that Atlantic cod
+  # (and Gadiformes) lost the MHC class II pathway (classical class II
+  # alpha/beta, DM, CD4, and Ii), while massively expanding MHC class I.
+  absent mhc classes:
+    - II
 Anabarilius grahami:
   parent: Actinopterygii sp.
   prefix: AnabGrah
@@ -1962,7 +1983,29 @@ Carassius carassius:
 Carassius gibelio:
   parent: Cyprinidae sp.
   prefix: CaraGibe
-  name: Prussian carp
+  name:
+    - Prussian carp
+    - Gibel carp
+  genes:
+    IIa:
+      # PMID 41459947 (PMC12911862, J Virol 2026, Table 1): genome-wide
+      # annotation and CyHV-2 MS immunopeptidomics of Carassius gibelio MHC-II
+      # establish expressed chromosome B3 loci DDA/DFA (alpha) and DDB/DFB,
+      # DGB, DHA/DHB alongside classical chr A8 DAA/DAB (inherited from
+      # Actinopterygii sp.) and annotated DE-group DEA.
+      DD:
+        - DDA
+        - DDB
+      DE:
+        - DEA
+      DF:
+        - DFA
+        - DFB
+      DG:
+        - DGB
+      DH:
+        - DHA
+        - DHB
 Chondrostoma nasus:
   parent: Cyprinidae sp.
   prefix: ChonNasu
@@ -2516,6 +2559,26 @@ Chiloscyllium plagiosum:
   parent: Chondrichthyes sp.
   prefix: ChilPlag
   name: Whitespotted bamboo shark
+Scyliorhinus canicula:
+  parent: Chondrichthyes sp.
+  prefix: ScylCani
+  other prefixes:
+    # Almeida et al., Sci Rep 2023 (PMID 36882519, PMC9992475) and
+    # Immunogenetics 2025 (PMID 40164821, PMC11958417) use Scca-DBB / Scca-DBB*06
+    # for small-spotted catshark MHC class II beta loci.
+    - Scca
+  name: Small-spotted catshark
+Scyliorhinus torazame:
+  parent: Chondrichthyes sp.
+  prefix: ScylTora
+  name: Cloudy catshark
+Callorhinchus milii:
+  parent: Chondrichthyes sp.
+  prefix: CallMili
+  # Venkatesh et al., Nature 2014;505:174-179 (PMID 24402279).
+  name:
+    - Elephant shark
+    - Australian ghostshark
 ##############################################
 #
 # Ovid/sheep
