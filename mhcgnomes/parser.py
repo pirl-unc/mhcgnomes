@@ -874,7 +874,10 @@ class Parser:
         )
 
     def parse_haplotype_with_class2_locus_from_any_string_split(
-        self, species: Species | str, locus_and_haplotype: str
+        self,
+        species: Species | str,
+        locus_and_haplotype: str,
+        raw_locus_and_haplotype: str | None = None,
     ):
         """
         Try parsing a string like "IAk" into the 'k' mouse haplotype restricted
@@ -885,19 +888,38 @@ class Parser:
         # Compare the original spelling: gene_names membership alone also
         # folds punctuation, conflating the printed haplotype "A-b" with the
         # gene "AB" (#260). Avoid Gene.get, which strips "I" from "IAb".
+        raw = (
+            raw_locus_and_haplotype if raw_locus_and_haplotype is not None else locus_and_haplotype
+        )
         species_obj = Species.get(species)
         if species_obj is not None:
             gene_name = species_obj.gene_names.get_original(locus_and_haplotype)
             if gene_name is not None and gene_name.lower() == locus_and_haplotype.lower():
-                return None
+                # Keep exact-case gene names (e.g. H2-AA, H2-AB, RT1-Ba/Bb/Da)
+                # and MGI alpha-chain symbols (H2-Aa, H2-Ea) as Gene. Allow
+                # mixed-case mouse I-A^b shorthand ("H2-Ab" / "H-2-Ab") to emit
+                # the H2-A-b haplotype/Pair candidate alongside Gene(H2-AB),
+                # matching H2-Ad/Ak/Au/Ag7 (#375); H2-AB and H2-Ab1 stay Gene.
+                is_mixed_case_h2_iab_shorthand = species_obj.prefix == "H2" and raw == "Ab"
+                if not is_mixed_case_h2_iab_shorthand:
+                    return None
             alias_target = species_obj.gene_aliases.get(locus_and_haplotype)
-            if (
-                alias_target is not None
-                and alias_target in species_obj.gene_names
-                and species_obj.gene_aliases.original_key(locus_and_haplotype).lower()
-                == locus_and_haplotype.lower()
-            ):
-                return None
+            if alias_target is not None and alias_target in species_obj.gene_names:
+                alias_keys = species_obj.gene_aliases.original_keys(locus_and_haplotype)
+                if any(k.lower() == locus_and_haplotype.lower() for k in alias_keys):
+                    # Exact-case aliases (e.g. RT1-Db, H2-I-AB) and uniform-case
+                    # inputs (RT1-DB, rt1-db, h2-i-ab) stay Gene; mixed-case
+                    # locus+haplotype spellings (e.g. H2-I-Ab, H2-I-Eb) whose
+                    # alias key is all-uppercase (I-AB, I-EB) fall through to
+                    # parse consistently with H2-IAb / I-Ab / H2-IEb.
+                    is_mixed_case_against_upper_alias = (
+                        raw not in alias_keys
+                        and not raw.isupper()
+                        and not raw.islower()
+                        and all(k.isupper() for k in alias_keys if k.lower() == raw.lower())
+                    )
+                    if not is_mixed_case_against_upper_alias:
+                        return None
         for locus_length in range(1, len(locus_and_haplotype)):
             locus_string = self.strip_extra_chars(locus_and_haplotype[:locus_length])
             locus = Class2Locus.get(species, locus_string)
@@ -2222,6 +2244,8 @@ class Parser:
             if len(str_after_explicit_species) == 0:
                 parse_candidates.append(explicit_species)
             else:
+                _, raw_after_explicit_species = self.parse_species_from_prefix(name=raw_string)
+                raw_after_explicit_species = self.strip_extra_chars(raw_after_explicit_species)
                 if self.verbose:
                     print("=== Functions with explicit species prefix ===")
                 fns_with_species = [
@@ -2234,7 +2258,6 @@ class Parser:
                     self.get_haplotype,
                     self.parse_allele_or_gene_candidates,
                     self.parse_class2_pair_with_hyphen_sep,
-                    self.parse_haplotype_with_class2_locus_from_any_string_split,
                 ]
                 for fn in fns_with_species:
                     result = fn(explicit_species, str_after_explicit_species)
@@ -2257,6 +2280,13 @@ class Parser:
                         raise ParseError(
                             f"Unexpected result '{result}' while parsing '{raw_string}'"
                         )
+                split_haplotype = self.parse_haplotype_with_class2_locus_from_any_string_split(
+                    explicit_species,
+                    str_after_explicit_species,
+                    raw_locus_and_haplotype=raw_after_explicit_species,
+                )
+                if split_haplotype is not None:
+                    parse_candidates.append(split_haplotype)
                 full_token_haplotype = self.parse_haplotype(
                     seq, default_species=explicit_species, strict_default_species=True
                 )
@@ -2324,6 +2354,9 @@ class Parser:
             if len(str_after_species) == 0:
                 parse_candidates.append(species)
             else:
+                _, raw_after_species = self.parse_species(
+                    name=raw_string, default_species=default_species
+                )
                 if self.verbose:
                     print("=== Functions with required species argument ===")
                 # all of these functions are expected to take two arguments
@@ -2339,7 +2372,6 @@ class Parser:
                     self.get_haplotype,
                     self.parse_allele_or_gene_candidates,
                     self.parse_class2_pair_with_hyphen_sep,
-                    self.parse_haplotype_with_class2_locus_from_any_string_split,
                 ]
 
                 for fn in fns_with_species:
@@ -2360,6 +2392,13 @@ class Parser:
                         raise ParseError(
                             f"Unexpected result '{result}' while parsing '{raw_string}'"
                         )
+                split_haplotype = self.parse_haplotype_with_class2_locus_from_any_string_split(
+                    species,
+                    str_after_species,
+                    raw_locus_and_haplotype=raw_after_species,
+                )
+                if split_haplotype is not None:
+                    parse_candidates.append(split_haplotype)
                 if not species_was_named:
                     parse_candidates = [
                         candidate

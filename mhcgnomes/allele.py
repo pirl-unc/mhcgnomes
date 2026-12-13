@@ -507,6 +507,9 @@ class Allele(ResultWithGene):
             "*" if self.gene_name[-1].isdigit() else "",
             "".join(self.allele_fields),
         )
+        if include_annotations:
+            for annot in self.annotations:
+                result += annot
         if self.is_mutant:
             result += f" {self.mutation_string()} mutant"
         return result

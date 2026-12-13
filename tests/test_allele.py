@@ -225,3 +225,29 @@ def test_normalize_factory_get_with_gene():
     gene = Gene.get("HLA", "A")
     allele = Allele.get_with_gene(gene, ["2", "1"])
     eq_(list(allele.allele_fields), ["02", "01"])
+
+
+def test_compact_string_include_annotations():
+    """Allele.compact_string appends annotations when include_annotations=True (#374)."""
+    annotated = Allele.get("HLA", "A", "02", "01", "01", "01", annotation="N")
+    assert annotated is not None
+    eq_(annotated.compact_string(), "A02010101")
+    eq_(annotated.compact_string(include_annotations=False), "A02010101")
+    eq_(annotated.compact_string(include_annotations=True), "A02010101N")
+    eq_(annotated.compact_string(include_species=True, include_annotations=True), "HLA-A02010101N")
+
+    annotated_mutant = Allele.get(
+        "HLA", "A", "02", "01", "01", "01", annotation="N", mutations="E152A"
+    )
+    assert annotated_mutant is not None
+    eq_(annotated_mutant.compact_string(), "A02010101 E152A mutant")
+    eq_(annotated_mutant.compact_string(include_annotations=True), "A02010101N E152A mutant")
+    eq_(
+        annotated_mutant.compact_string(include_species=True, include_annotations=True),
+        "HLA-A02010101N E152A mutant",
+    )
+
+    unannotated = Allele.get("HLA", "A", "02", "01")
+    assert unannotated is not None
+    eq_(unannotated.compact_string(), "A0201")
+    eq_(unannotated.compact_string(include_annotations=True), "A0201")

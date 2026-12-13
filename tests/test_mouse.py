@@ -321,3 +321,49 @@ def test_bare_mouse_qa_genes_and_b2m_unaffected():
     eq_(parse("Qa-1"), Gene.get("H2", "T23"))
     eq_(parse("Qa-2"), Gene.get("H2", "Q7"))
     eq_(parse("B2M"), Gene.get("HLA", "B2M"))
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "H2-Ab",
+        "H-2-Ab",
+        "H-2Ab",
+        "H2Ab",
+        "H2/Ab",
+        "H-2/Ab",
+        "H2-I-Ab",
+        "H-2-I-Ab",
+    ],
+)
+def test_mouse_h2_ab_shorthand_parses_as_pair_and_retains_haplotype(raw):
+    """Mixed-case H2-Ab shorthand parses as Pair(H2-AA*b/AB*b), matching H2-Ad/Ak/Au (#375)."""
+    result = parse(raw)
+    assert type(result) is Pair
+    eq_(result.to_string(), "H2-AA*b/AB*b")
+
+    retained = parse(raw, collapse_singleton_haplotypes=False)
+    assert type(retained) is Haplotype
+    eq_(retained.to_string(), "H2-A-b")
+
+
+def test_mouse_h2_ab_chain_extraction_mutants_and_gene_boundaries():
+    """H2-Ab supports chain selection, mutants, and explicit Gene requests while H2-AB/Ab1/Aa stay Gene (#375)."""
+    eq_(parse("Ab", species="H2").to_string(), "H2-AA*b/AB*b")
+    eq_(parse("H2-Ab alpha"), Allele.get("H2", "AA", "b"))
+    eq_(parse("H2-Ab beta"), Allele.get("H2", "AB", "b"))
+    eq_(parse("H2-Ab I67F mutant").to_string(), "H2-AA*b/AB*b I67F mutant")
+    eq_(parse("H2-I-Eb"), Allele.get("H2", "EB", "b"))
+
+    # Explicit gene requests and official/uppercase gene spellings remain Gene
+    eq_(parse("H2-Ab", required_result_types=Gene), Gene.get("H2", "AB"))
+    eq_(parse("H2-Ab", preferred_result_types=[Gene]), Gene.get("H2", "AB"))
+    eq_(parse("H2-AB"), Gene.get("H2", "AB"))
+    eq_(parse("H2-I-AB"), Gene.get("H2", "AB"))
+    eq_(parse("H2-Ab1"), Gene.get("H2", "AB"))
+    eq_(parse("H2-AB1"), Gene.get("H2", "AB"))
+    eq_(parse("H2-Aa"), Gene.get("H2", "AA"))
+    eq_(parse("H2-AA"), Gene.get("H2", "AA"))
+    eq_(parse("H2-Eb"), Gene.get("H2", "EB"))
+    eq_(parse("H2-EB"), Gene.get("H2", "EB"))
+    eq_(parse("H2-Ab*b"), Allele.get("H2", "AB", "b"))
