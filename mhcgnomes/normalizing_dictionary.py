@@ -112,7 +112,7 @@ class NormalizingDictionary(MutableMapping):
         original_keys = self.normalized_to_original_keys_dict.get(k_normalized)
         if original_keys is None:
             return set()
-        return original_keys
+        return set(original_keys)
 
     def original_key(self, k, default_value=None, pick_best_fn=None):
         """
@@ -153,7 +153,7 @@ class NormalizingDictionary(MutableMapping):
         results = []
         for normalized_key in self.normalized_keys():
             original_keys = self.normalized_to_original_keys_dict[normalized_key]
-            results.append((normalized_key, original_keys))
+            results.append((normalized_key, set(original_keys)))
         return results
 
     def keys_aligned_with_values(self):

@@ -100,9 +100,17 @@ def sort_key(result: Result):
     compact_string_matches_raw_string = result.compact_string().lower() == lower_raw_string
     result_name = getattr(result, "name", None)
     if isinstance(result_name, str):
-        name_matches_raw_string = (
-            lower_raw_string == result_name.lower() or exact_class2_locus_alias
+        # Mixed-case "Ab" in mouse H2 is I-A^b shorthand (e.g. H2/Ab or
+        # parse("Ab", species="H2")), not an exact-case match to Gene("AB") (#375).
+        is_case_mismatched_h2_ab_gene = (
+            isinstance(result, Gene)
+            and result.species_prefix == "H2"
+            and result_name == "AB"
+            and result.raw_string == "Ab"
         )
+        name_matches_raw_string = (
+            not is_case_mismatched_h2_ab_gene and lower_raw_string == result_name.lower()
+        ) or exact_class2_locus_alias
     else:
         name_matches_raw_string = False
     is_class2_pair = isinstance(result, Pair)
@@ -206,14 +214,13 @@ def sort_key(result: Result):
         (is_class2_pair and alpha_is_valid and beta_is_valid),
         is_allele,
         is_accessioned_allele,
+        # A populated, locus-restricted haplotype retains a designation that
+        # a fallback gene match would discard (IAb -> AB, #253; H2-Ab -> H2-A-b, #375).
+        # Its priority must not depend on optional singleton collapse producing a Pair.
+        # Ordinary/empty haplotypes keep their existing priority below genes and serotypes.
+        is_populated_locus_restricted_haplotype,
         full_string_matches_raw_string,
         compact_string_matches_raw_string,
-        # A populated, locus-restricted haplotype retains a designation that
-        # a fallback gene match would discard (IAb -> AB, #253). Its priority
-        # must not depend on optional singleton collapse producing a Pair.
-        # Exact written matches above still win; ordinary/empty haplotypes
-        # keep their existing priority below genes and serotypes.
-        is_populated_locus_restricted_haplotype,
         is_gene,
         raw_gene_name_matches_normalized,
         num_allele_fields,
