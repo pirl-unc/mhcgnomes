@@ -29,10 +29,10 @@ from mhcgnomes.parser import blank_locus_gene_name
 
 from .common import eq_, ok_
 
-# Every class I high-resolution haplotype curated from Bækbo et al. 2017
-# (PMC5472656, Table 2), Gao et al. 2017 (PMC5350106, Tables 2 & 3), Ando
-# et al. 2022/2024 (PMC9563624 Table 1, PMC11242825 Table 2), and Kumar et al.
-# 2026 (PMC13009383, Table 1).
+# Every high-resolution class I (Hp-*.0) and class II (Hp-0.y) haplotype
+# curated from Bækbo et al. 2017 (PMC5472656, Table 2), Gao et al. 2017
+# (PMC5350106, Tables 2 & 3), Ando et al. 2022/2024 (PMC9563624 Table 1,
+# PMC11242825 Table 2), and Kumar et al. 2026 (PMC13009383, Table 1).
 SLA_HAPLOTYPES = {
     "Hp-1a.0": ["SLA-1*01:01", "SLA-2*01:01", "SLA-3*01:01"],
     "Hp-2.0": ["SLA-1*02:01", "SLA-1*07:01", "SLA-2*02:01"],  # plus SLA-3 blank
@@ -58,7 +58,6 @@ SLA_HAPLOTYPES = {
     "Hp-62.0": ["SLA-1*14:01", "SLA-2*06:02:01", "SLA-3*04:04"],
     "Hp-64.0": ["SLA-1*14:01", "SLA-2*10:04", "SLA-3*05:02"],
     "Hp-73.0": ["SLA-1*15:01", "SLA-2*02:02", "SLA-3*04:02"],
-    "Hp-75.0": ["SLA-1*04:01:02", "SLA-2*11:05", "SLA-3*04:03"],
     # Complete 3-locus high-resolution class II haplotypes (Kumar et al. 2026
     # PMC13009383 Table 1; DRB1/DQB1 corroborated in PMC5350106 & PMC9563624).
     "Hp-0.02": ["SLA-DQA*02:01", "SLA-DQB1*02:01", "SLA-DRB1*02:01"],
@@ -108,9 +107,10 @@ def test_hp_2_0_has_no_class3_allele():
 
 
 def test_undesignated_haplotype_spellings_do_not_resolve():
-    # High-resolution class II (Hp-0.03), bare class I Hp-4.0 (curated is
-    # Hp-4b.0), and combined spellings without a curated entry stay None.
-    for name in ["Hp-4.0", "Hp-1.1", "Hp-0.03", "SLA-1.1"]:
+    # High-resolution class II (Hp-0.03), bare class I Hp-4.0 (curated are
+    # Hp-4a.0 and Hp-4b.0), conflicting Hp-63.0, uncorroborated single-animal
+    # Hp-75.0, and combined spellings without a curated entry stay None.
+    for name in ["Hp-4.0", "Hp-1.1", "Hp-0.03", "Hp-63.0", "Hp-75.0", "SLA-1.1"]:
         eq_(parse(name, raise_on_error=False), None)
 
 

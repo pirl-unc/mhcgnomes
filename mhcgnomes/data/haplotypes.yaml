@@ -39,10 +39,13 @@
 #     26a.0, 26b.0, 37.0, 58.0, 64.0, 73.0) and standardized SLA-3*04:04 for
 #     Hp-62.0 from sequence-based typing in Table 2 & Table 3 of Gao et al.,
 #     Front Immunol 2017 (PMID 28360911, PMC5350106; Canadian SPF Yorkshire &
-#     Landrace); plus Hp-59.0, Hp-75.0, and five complete 3-locus class II
-#     Hp-0.y haplotypes (Hp-0.02, 0.05, 0.11, 0.13, 0.15b) from Table 1 of
-#     Kumar et al., NPJ Vaccines 2026 (PMID 41680174, PMC13009383), with
-#     DRB1/DQB1 cross-corroborated against Gao et al. 2017 and Ando et al. 2022.
+#     Landrace); plus Hp-59.0 (corroborated at allele-group level by Lr-59.0)
+#     and five complete 3-locus class II Hp-0.y haplotypes (Hp-0.02, 0.05,
+#     0.11, 0.13, 0.15b) from Table 1 of Kumar et al., NPJ Vaccines 2026
+#     (PMID 41680174, PMC13009383), with DRB1/DQB1 cross-corroborated against
+#     Gao et al. 2017 and Ando et al. 2022. Hp-63.0 (PMC5350106 conflicts with
+#     PMC8362188) and Hp-75.0 (single animal in PMC13009383 with no second
+#     corroborating source) are deliberately excluded.
 ##########################################
 SLA:
   # Large White. Table 2: SLA-1*0101, SLA-3*0101, SLA-2*0101.
@@ -187,17 +190,14 @@ SLA:
     - 1*15:01
     - 3*04:02
     - 2*02:02
-  # Commercial crossbred pig (pig 46). Kumar et al. 2026 (PMID 41680174, PMC13009383) Table 1.
-  Hp-75.0:
-    - 1*04:01:02
-    - 3*04:03
-    - 2*11:05
 
   # ---- high-resolution class II haplotypes (Hp-0.y) ----
   # Complete 3-locus (DRB1, DQB1, DQA) sequences from Kumar et al., NPJ Vaccines
   # 2026 (PMID 41680174, PMC13009383) Table 1, with DRB1/DQB1 corroborated by
   # Gao et al. 2017 (PMID 28360911, PMC5350106) Table 3 or Ando et al. 2022
   # (PMID 36231100, PMC9563624) Table 1 and allele groups matching Lr-0.y (#162).
+  # PMC13009383 Table 1 reports 2-field DRB1*02:01 alongside DQB1*02:01 and
+  # DQA*02:01; PMC5350106 Table 3 (Hp-58.2) reports 3-field DRB1*02:01:01.
   Hp-0.02:
     - DRB1*02:01
     - DQB1*02:01
@@ -214,6 +214,9 @@ SLA:
     - DRB1*04:03
     - DQB1*03:03
     - DQA*02:04:02
+  # PMC13009383 Table 1 has an internal typo on pig 35 (DQB1*02:01) vs pig 36
+  # (DQB1*02:02 on both chromosomes); PMC5350106 Table 3 (Hp-1a.15b)
+  # independently confirms DRB1*04:02 + DQB1*02:02.
   Hp-0.15b:
     - DRB1*04:02
     - DQB1*02:02
@@ -256,6 +259,8 @@ SLA:
   #     fn a (Microminipig class I haplotypes establishing Lr-16.0, Lr-20.0,
   #     and Lr-31.0); Franzoni et al., PLoS One 2013 (PMID 24376799,
   #     PMC3871537), Table 3 & fn * (corroborating Lr-16.0 and Lr-31.0).
+  #   * Gao et al., Front Immunol 2017 (PMID 28360911, PMC5350106), Table 3
+  #     (sequence-based typing of Hp-73.12b establishing Lr-73.0).
   #
   # Several distinctions the primary tables draw that this curation preserves:
   #

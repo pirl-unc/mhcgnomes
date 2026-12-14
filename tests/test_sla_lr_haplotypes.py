@@ -17,6 +17,10 @@ Sources (read verbatim from Europe PMC full-text XML and supplementary files):
   * Choi et al., Asian-Australas J Anim Sci 2016;29:169 (PMID 26950861,
     PMC4811781), Table 1; Ando et al., Cells 2019;8:E783 (PMID 31357541,
     PMC6721486), Table 1.
+  * Ando et al., Animals 2022 (PMID 36231100, PMC9563624), Table 1 & fn a;
+    Ando et al., Animals 2024 (PMID 39000468, PMC11242825), Table 2 & fn a.
+  * Gao et al., Front Immunol 2017 (PMID 28360911, PMC5350106), Table 3
+    (Hp-73.12b establishing Lr-73.0).
 
 https://github.com/pirl-unc/mhcgnomes/issues/162
 """
