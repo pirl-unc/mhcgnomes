@@ -106,6 +106,45 @@ def _strip_single_leading_zero(digits: str) -> str:
     return digits
 
 
+def split_combined_sla_haplotype_name(name: str) -> tuple[str, str, str] | None:
+    """Split a combined ISAG/IUIS-VIC SLA haplotype name into its Class I and Class II halves.
+
+    Swine haplotypes are numbered ``<class I>.<class II>`` under either the
+    high-resolution ``Hp-`` series or the low-resolution ``Lr-`` series. When
+    both halves are non-zero (e.g. ``Hp-10.11``, ``Hp-1a.15b``, ``Hp-58.2``,
+    ``Lr-04.05``), returns ``(series_prefix, class1_name, class2_name)`` such as
+    ``("Hp", "Hp-10.0", "Hp-0.11")``. Returns ``None`` for single-class
+    haplotypes (``Hp-10.0``, ``Hp-0.11``), zero-zero forms (``Hp-0.0``), or
+    non-SLA names.
+
+    Parameters
+    ----------
+    name : str
+        Candidate haplotype name without species prefix.
+
+    Returns
+    -------
+    tuple[str, str, str] or None
+        ``(series_prefix, class1_query, class2_query)`` if ``name`` is a
+        combined ``Hp-`` or ``Lr-`` SLA haplotype spelling, else ``None``.
+    """
+    normalized = normalize_string(name)
+    if not normalized:
+        return None
+    match = _SLA_HAPLOTYPE_RE.match(normalized)
+    if match is None:
+        return None
+    prefix, c1_digits, c1_suffix, c2_digits, c2_suffix = match.groups()
+    if int(c1_digits) == 0 or int(c2_digits) == 0:
+        return None
+    series_prefix = "Hp" if prefix == "HP" else "Lr"
+    return (
+        series_prefix,
+        f"{series_prefix}-{c1_digits}{c1_suffix}.0",
+        f"{series_prefix}-0.{c2_digits}{c2_suffix}",
+    )
+
+
 def normalize_haplotype_name(name):
     """
     Normalize a haplotype name for lookup.

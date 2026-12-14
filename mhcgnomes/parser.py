@@ -30,7 +30,7 @@ from .allele_annotations import (
 from .allele_without_gene import AlleleWithoutGene
 from .ambiguous_alleles import AmbiguousAlleles
 from .class2_locus import Class2Locus
-from .common import cache, unique
+from .common import cache, split_combined_sla_haplotype_name, unique
 from .data import haplotypes as raw_haplotypes_data
 from .errors import ParseError
 from .gene import Gene
@@ -951,7 +951,7 @@ class Parser:
         )
 
         if name_and_alleles is None:
-            return None
+            return self.get_combined_sla_haplotype(species, haplotype_name)
 
         normalized_name, alleles, absent_genes = name_and_alleles
 
@@ -960,6 +960,40 @@ class Parser:
             name=normalized_name,
             alleles=alleles,
             absent_genes=absent_genes,
+            raw_string=haplotype_name,
+        )
+
+    def get_combined_sla_haplotype(self, species: Species, haplotype_name: str) -> Haplotype | None:
+        """Compose a combined SLA ``<series>-<X>.<Y>`` haplotype from its curated halves.
+
+        Published swine immunogenetics tables write full Class I + Class II
+        haplotypes as ``Hp-10.11``, ``Hp-1a.15b``, ``Hp-58.2``, ``Lr-04.05``,
+        etc. When both the Class I half (``<series>-<X>.0``) and the Class II
+        half (``<series>-0.<Y>``) exist in ``species.haplotypes``, returns a
+        combined ``Haplotype`` carrying both halves' alleles and absent genes
+        with ``parent_haplotypes=(class1_hap, class2_hap)``.
+        """
+        if not species.is_pig:
+            return None
+        parts = split_combined_sla_haplotype_name(haplotype_name)
+        if parts is None:
+            return None
+        series_prefix, class1_query, class2_query = parts
+        class1_hap = self.get_haplotype(species, class1_query)
+        if class1_hap is None:
+            return None
+        class2_hap = self.get_haplotype(species, class2_query)
+        if class2_hap is None:
+            return None
+        canonical_c1 = class1_hap.name.split("-", 1)[1].rsplit(".", 1)[0]
+        canonical_c2 = class2_hap.name.split(".", 1)[1]
+        canonical_name = f"{series_prefix}-{canonical_c1}.{canonical_c2}"
+        return Haplotype(
+            species=species,
+            name=canonical_name,
+            alleles=unique([*class1_hap.alleles, *class2_hap.alleles]),
+            parent_haplotypes=(class1_hap, class2_hap),
+            absent_genes=unique([*class1_hap.absent_genes, *class2_hap.absent_genes]),
             raw_string=haplotype_name,
         )
 
@@ -1045,6 +1079,12 @@ class Parser:
                 haplotype = self.get_haplotype(species, normalized_name)
                 if haplotype:
                     matches.append(haplotype)
+        if not matches and split_combined_sla_haplotype_name(haplotype_name) is not None:
+            sla_species = Species.get("SLA")
+            if sla_species is not None:
+                combined = self.get_combined_sla_haplotype(sla_species, haplotype_name)
+                if combined is not None:
+                    matches.append(combined)
         return matches
 
     def parse_allele_from_allele_fields(
