@@ -677,103 +677,60 @@ def test_published_designations_are_curated_not_inferred():
         ("Bos indicus", "Boin"),
         ("Pan troglodytes", "Patr"),
         ("Pan sp.", "ChLA"),
+        ("Gorilla sp.", "GoLA"),
         ("Macaca mulatta", "Mamu"),
         ("Macaca sp.", "RhLA"),
         ("Aotus sp.", "OmLA"),
+        ("Xenopus tropicalis", "Xetr"),
     ]:
         species = Species.get_by_latin_name(latin_name)
         eq_(species.prefix, prefix)
         eq_(species.prefix_provenance, "designated")
 
 
-def test_trinomial_generated_prefix_is_reported_as_generated():
+def test_trinomial_and_genus_node_generated_prefixes_are_reported_as_generated():
     species = Species.get_by_latin_name("Strix occidentalis caurina")
     eq_(species.canonical_mhc_prefix, "StriOccCaur")
     eq_(species.prefix_provenance, "generated")
 
+    for latin_name, prefix in [
+        ("Coregonus sp.", "Cosp"),
+        ("Manacus sp.", "Mana"),
+        ("Tropheus sp.", "Trsp"),
+    ]:
+        sp = Species.get_by_latin_name(latin_name)
+        eq_(sp.canonical_mhc_prefix, prefix)
+        eq_(sp.prefix_provenance, "generated")
+
+    # Explicit "prefix source: generated" on genus nodes preserves inherited old_mhc_prefix (#131)
+    eq_(Species.get_by_latin_name("Coregonus clupeaformis").old_mhc_prefix, "Cosp")
+    eq_(Species.get_by_latin_name("Tropheus moorii").old_mhc_prefix, "Trsp")
+
 
 def test_unestablished_provenance_stays_none():
     """
-    Most short prefixes have not been checked against IPD/IMGT yet. They report
-    None rather than being assumed published, so the gap is visible.
-    https://github.com/pirl-unc/mhcgnomes/issues/131
+    Only entries verified negative for attested locus/allele prefix usage stay
+    None, so no unverified prefix is ever silently promoted to designated (#131).
     """
     from mhcgnomes.species import latin_name_to_species_object
 
     unknown = {s.name for s in latin_name_to_species_object.values() if s.prefix_provenance is None}
-    assert unknown, "nothing left unestablished -- update this test if the sweep is finished"
-    # Pinned by name rather than by count: #131 can then shrink the list one
-    # entry at a time with a citation each, while a bulk assignment that sweeps
-    # them all at once has to come here and say so. A count bound would have
-    # done neither -- it fires on ordinary growth and passes a bulk assignment.
-    for name in [
-        # Three remaining primate _LA codes with no primary MHC source found.
-        # IPD-MHC has no group page for any of them, and the 2019/2020 de Groot
-        # nomenclature report -- which the mhcseqs registry cited as evidence --
-        # does not contain them. A second authority agrees: the IPD-MHC NHP
-        # group species table lists 66 primates with two-plus-two codes and
-        # none of these appears there either:
-        # https://www.ebi.ac.uk/ipd/mhc/group/NHP/species
-        #
-        # RhLA (Macaca sp., PMID 6573428 / 6461947 / 2574158), ChLA (Pan sp.,
-        # PMID 694913 / 2574158), and OmLA (Aotus sp., PMID 1544326) were
-        # established from primary peer-reviewed literature and moved to
-        # designated. GoLA and MaLA have zero primate MHC hits in PubMed/EPMC,
-        # and OrLA in PubMed refers to Japanese medaka (Oryzias latipes, PMID
-        # 10663574 / 19126869), not orangutan.
-        #
-        # Felis catus and Oryctolagus sp. used to be on this list and are not
-        # any more: FLA and RLA are published (PMID 2492667, PMID 32522857)
-        # and are now marked designated.
-        #
-        # Pavo cristatus is here for a different reason and is worth keeping:
-        # GenBank AY928104.1 names peafowl class II as "(B-LB) gene, B-LB-12
-        # allele", the chicken B-LB nomenclature, with no Pacr anywhere. And
-        # Xenopus tropicalis, whose Xetr does appear in GenBank -- as clone
-        # tags like "Xetr-T2R54" for bitter taste receptors, not for MHC.
-        # Neither absence is for want of looking. UniProt says the same: a
-        # gene:Pacr* search returns human PACRG and PACRGL, and gene:Xetr*
-        # returns nothing at all. It is the source that settled Chrysolophus
-        # pictus, which UniProt curates as Chpi-IA1/IA2/IA3, so these two are
-        # negatives from a source that demonstrably finds the positives.
-        #
-        # Meleagris gallopavo is here on the same footing, and is worth a
-        # sentence because a web search claims otherwise. Search summaries
-        # assert that turkey class I uses "Mega-Ia1"/"Mega-Ia2"; the primary
-        # sources do not. "Defining the turkey MHC: sequence and genes of the B
-        # locus" (PMID 19864609) and its class I/IIB sequel (PMID 21710346)
-        # both describe the turkey MHC as MHC-B and MHC-Y, the chicken system,
-        # and none of the 35 GenBank turkey MHC records contains "Mega-" --
-        # they are labelled MHC-B, IIb1, IIb2, IIb3. Same pattern as the
-        # peafowl's B-LB. This is the third time in this issue that a summary
-        # invented a plausible nomenclature: see also "CLA = cat" and the
-        # de Groot citation for the six _LA codes.
+    expected_unestablished = {
+        # Primate _LA codes with zero primary primate MHC citations in PubMed,
+        # PMC, IPD-MHC NHP, or de Groot et al. 2019/2020 (OrLA in PubMed refers
+        # to Japanese medaka Oryzias latipes, PMID 10663574 / 19126869).
+        # ChLA, RhLA, OmLA, and GoLA (PMID 33198593) were established from
+        # primary literature and moved to designated.
+        "Callithrix sp.",
+        "Pongo sp.",
+        # Klein-rule species codes listed in Promerova et al. 2013 Table 4
+        # (PMID 23935938 / PMC3720538) with Gene Names "-" and no deposited
+        # Mega-* or Pacr-* alleles in GenBank/UniProt (turkey uses MHC-B/MHC-Y
+        # per PMID 19864609 / 21710346; peafowl uses B-LB per GenBank AY928104.1).
         "Meleagris gallopavo",
         "Pavo cristatus",
-        "Xenopus tropicalis",
-        #
-        # The three remaining group-node abbreviations (Mus sp. -> MusSp is now
-        # accurately reported as "generated" because <Taxon> sp. entries emit
-        # <Taxon>Sp CamelCase aliases; its prefix inheritance is unchanged).
-        # Searching under each genus finds nothing for any of them in nuccore or
-        # protein:
-        #
-        #   Coregonus + Cosp   0      Manacus + Mana   0
-        #   Tropheus  + Trsp   0
-        #
-        # All three stay None rather than being reclassified: the predicate that
-        # would call them "group label" also gates prefix inheritance. See #131.
-        "Coregonus sp.",
-        "Manacus sp.",
-        "Tropheus sp.",
-        "Callithrix sp.",
-        "Gorilla sp.",
-        "Pongo sp.",
-    ]:
-        assert name in unknown, (
-            f"{name} was given a provenance -- if that is a checked fact, cite "
-            f"the source in species.yaml and drop it from this list"
-        )
+    }
+    eq_(unknown, expected_unestablished)
 
 
 @contextmanager

@@ -1515,6 +1515,10 @@ Coregonus sp.:
   # Binz et al. 2001, J. Fish Biol., doi:10.1111/j.1095-8649.2001.tb02258.x
   # "Sequence diversity of Mhc genes in lake whitefish"
   parent: Actinopterygii sp.
+  # prefix source: generated -- package-minted 2+2 abbreviation of "Coregonus sp."
+  # (0 hits in PubMed/PMC/GenBank/UniProt); explicit declaration preserves
+  # _is_inheritable_umbrella inheritance for child species (#131).
+  prefix source: generated
   prefix: Cosp
   name: Whitefish
   genes:
@@ -1527,6 +1531,10 @@ Coregonus clupeaformis:
   name: Lake whitefish
 Tropheus sp.:
   parent: Actinopterygii sp.
+  # prefix source: generated -- package-minted 2+2 abbreviation of "Tropheus sp."
+  # (0 hits in PubMed/PMC/GenBank/UniProt); explicit declaration preserves
+  # _is_inheritable_umbrella inheritance for child species (#131).
+  prefix source: generated
   prefix: Trsp
   name: Tropheus cichlid
   genes:
@@ -4478,6 +4486,10 @@ Turdus atrogularis:
   name: Black-throated thrush
 Manacus sp.:
   parent: Aves sp.
+  # prefix source: generated -- package-minted 4-letter genus abbreviation of
+  # "Manacus sp." (0 hits in PubMed/PMC/GenBank/UniProt); explicit declaration
+  # preserves _is_inheritable_umbrella inheritance for child species (#131).
+  prefix source: generated
   prefix: Mana
   name: Manakin
 Lagopus scotica:
@@ -4495,10 +4507,19 @@ Lagopus scotica:
 ################################################################################
 Meleagris gallopavo:
   parent: Galliformes sp.
+  # prefix_provenance intentionally None (#131): Promerova et al. 2013 Table 4
+  # (PMID 23935938 / PMC3720538) and Ohta & Flajnik 2023 (PMID 37735270) list
+  # Klein-rule species code "Mega" (with Gene Names: "-"), but primary turkey
+  # MHC papers (PMID 19864609, PMID 21710346) and GenBank records use chicken-
+  # style MHC-B / MHC-Y / IIb1-3 with no deposited Mega-* alleles.
   prefix: Mega
   name: Turkey
 Pavo cristatus:
   parent: Galliformes sp.
+  # prefix_provenance intentionally None (#131): Promerova et al. 2013 Table 4
+  # (PMID 23935938 / PMC3720538) lists Klein-rule species code "Pacr" (with
+  # Gene Names: "-"), but GenBank peafowl MHC records (e.g. AY928104.1) use
+  # chicken-style B-LB with no deposited Pacr-* alleles.
   prefix: Pacr
   name: Indian peafowl
 Phasianus colchicus:
@@ -5119,6 +5140,9 @@ Ateles fusciceps:
     Ia:
       - B
 Callithrix sp.:
+  # prefix_provenance intentionally None (#131): 0 primary primate MHC citations
+  # in PubMed, PMC, IPD-MHC NHP, or de Groot et al. 2019/2020 (attested prefix
+  # for Callithrix jacchus is Caja).
   prefix: MaLA
   parent: NHP
   name: Marmoset
@@ -5433,6 +5457,14 @@ Colobus guereza:
         - DQA1
 Gorilla sp.:
   parent: NHP
+  # prefix source: designated -- historical pre-Klein-1990 gorilla MHC prefix
+  # attested in peer-reviewed literature: PMID 33198593 (PMC7755402,
+  # Rodriguez-Martinez et al., Vet Q 2020;40:335-351, citing Klein 1986,
+  # "Natural History of the Major Histocompatibility Complex"): "Thus, it is
+  # called ChLA in the chimpanzee, GoLA in the gorilla, RhLA in the rhesus
+  # macaque, RLA in the rabbit, BoLA in the domestic cattle, SLA in the swine".
+  # Replaced by two-plus-two codes (Gogo, Gobe) in IPD-MHC NHP (#131).
+  prefix source: designated
   prefix: GoLA
   name: Gorilla
   genes:
@@ -5992,6 +6024,10 @@ Pithecia pithecia:
         - DRB3
 Pongo sp.:
   parent: NHP
+  # prefix_provenance intentionally None (#131): 0 primary primate MHC citations
+  # in PubMed, PMC, IPD-MHC NHP, or de Groot et al. 2019/2020 (PubMed "OrLA"
+  # hits refer to Japanese medaka Oryzias latipes, PMID 10663574 / 19126869;
+  # attested orangutan prefixes are Poab and Popy).
   prefix: OrLA
   name: Orangutan
   genes:
@@ -6313,6 +6349,14 @@ Xenopus laevis:
       - UAAg
 Xenopus tropicalis:
   parent: Xenopus sp.
+  # prefix source: designated -- attested in peer-reviewed MHC literature:
+  # PMID 31935873 (PMC7022564, Lau et al., Animals 2020;10:63) labels Xenopus
+  # tropicalis MHC loci "Xetr MHC-I [hla-a]" (NP_001106536.1), "Xetr MHC-II
+  # [hla-dra]" (XP_017951884.1), and "Xetr MHC-II [hla-drb1]" (NP_001039259.1);
+  # corroborated by PMID 34301841 (PMC8454915, Almeida et al., J Immunol 2021)
+  # and PMID 37443920 (PMC10340028, Lau et al., Animals 2023) using Xetr
+  # alongside Xela for Xenopus tropicalis MHC (#131).
+  prefix source: designated
   prefix: Xetr
   name: Tropical clawed frog
 ##########################
