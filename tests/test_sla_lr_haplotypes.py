@@ -278,4 +278,49 @@ def test_multiple_alleles_at_one_locus_are_both_listed():
 
 def test_the_high_resolution_series_is_untouched():
     eq_(parse("Hp-17.0").to_string(), "SLA-Hp-17.0")
+
+
+@pytest.mark.parametrize(
+    "query,canonical,class1_half,class2_half",
+    [
+        ("Lr-04.05", "SLA-Lr-04.05", "Lr-04.0", "Lr-0.05"),
+        ("Lr-4.5", "SLA-Lr-04.05", "Lr-04.0", "Lr-0.05"),
+        ("SLA-Lr-4.05", "SLA-Lr-04.05", "Lr-04.0", "Lr-0.05"),
+        ("Lr-10.11", "SLA-Lr-10.11", "Lr-10.0", "Lr-0.11"),
+        ("Lr-28.23", "SLA-Lr-28.23", "Lr-28.0", "Lr-0.23"),
+        ("Lr-01.1", "SLA-Lr-01.01", "Lr-01.0", "Lr-0.01"),
+    ],
+)
+def test_combined_lr_haplotypes_compose_from_curated_halves(
+    query, canonical, class1_half, class2_half
+):
+    result = parse(query, required_result_types=[Haplotype])
+    eq_(result.to_string(), canonical)
+    eq_(result, parse(canonical, required_result_types=[Haplotype]))
+    c1 = parse(class1_half, required_result_types=[Haplotype])
+    c2 = parse(class2_half, required_result_types=[Haplotype])
+    eq_(
+        sorted(a.to_string() for a in result.alleles),
+        sorted(a.to_string() for a in (*c1.alleles, *c2.alleles)),
+    )
+    eq_(tuple(h.name for h in result.parent_haplotypes), (class1_half, class2_half))
+
+
+def test_combined_lr_preserves_absent_genes_and_class_restrictions():
+    lr0305 = parse("Lr-3.5", required_result_types=[Haplotype])
+    eq_(lr0305.to_string(), "SLA-Lr-03.05")
+    eq_([g.to_string() for g in lr0305.absent_genes], ["SLA-1"])
+    eq_([g.to_string() for g in parse("Lr-3.5 class I").absent_genes], ["SLA-1"])
+    eq_(parse("Lr-3.5 class II").absent_genes, ())
+
+    lr2321 = parse("Lr-23.21", required_result_types=[Haplotype])
+    eq_([g.to_string() for g in lr2321.absent_genes], ["SLA-2"])
+
+    susc = parse("Lr-4.5", default_species="Sus scrofa")
+    eq_(susc.to_string(), "Susc-Lr-04.05")
+
+
+@pytest.mark.parametrize("bad", ["Lr-38.05", "Lr-04.16", "Lr-0.0", "Lr-004.05", "Lr-04.005"])
+def test_combined_lr_requires_both_curated_halves(bad):
+    eq_(parse(bad, raise_on_error=False), None)
     eq_([g.to_string() for g in parse("Hp-2.0").absent_genes], ["SLA-3"])

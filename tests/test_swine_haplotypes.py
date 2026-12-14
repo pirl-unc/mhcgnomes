@@ -124,6 +124,73 @@ def test_zero_padded_hp_spellings_resolve_to_canonical_names():
     eq_(parse("SLA-Hp-0.5").to_string(), "SLA-Hp-0.05")
 
 
+@pytest.mark.parametrize(
+    "query,canonical,class1_half,class2_half",
+    [
+        ("Hp-10.11", "SLA-Hp-10.11", "Hp-10.0", "Hp-0.11"),
+        ("SLA-Hp-10.11", "SLA-Hp-10.11", "Hp-10.0", "Hp-0.11"),
+        ("Hp-31.13", "SLA-Hp-31.13", "Hp-31.0", "Hp-0.13"),
+        ("Hp-1a.15b", "SLA-Hp-1a.15b", "Hp-1a.0", "Hp-0.15b"),
+        ("Hp-01a.15b", "SLA-Hp-1a.15b", "Hp-1a.0", "Hp-0.15b"),
+        ("Hp-58.2", "SLA-Hp-58.02", "Hp-58.0", "Hp-0.02"),
+        ("Hp-58.02", "SLA-Hp-58.02", "Hp-58.0", "Hp-0.02"),
+        ("Hp-04a.5", "SLA-Hp-4a.05", "Hp-4a.0", "Hp-0.05"),
+        ("SLA-Hp-4b.5", "SLA-Hp-4b.05", "Hp-4b.0", "Hp-0.05"),
+    ],
+)
+def test_combined_hp_haplotypes_compose_from_curated_halves(
+    query, canonical, class1_half, class2_half
+):
+    result = parse(query, required_result_types=[Haplotype])
+    eq_(result.to_string(), canonical)
+    eq_(result.species.prefix, "SLA")
+    eq_(result, parse(canonical, required_result_types=[Haplotype]))
+    expected_alleles = sorted(SLA_HAPLOTYPES[class1_half] + SLA_HAPLOTYPES[class2_half])
+    eq_(sorted(a.to_string() for a in result.alleles), expected_alleles)
+    eq_(tuple(h.name for h in result.parent_haplotypes), (class1_half, class2_half))
+    eq_(result.mhc_class, None)
+
+
+def test_combined_hp_preserves_absent_genes_and_class_restrictions():
+    combined = parse("Hp-2.05", required_result_types=[Haplotype])
+    eq_(combined.to_string(), "SLA-Hp-2.05")
+    eq_([g.to_string() for g in combined.absent_genes], ["SLA-3"])
+
+    class1 = parse("Hp-2.05 class I", required_result_types=[Haplotype])
+    eq_(sorted(a.to_string() for a in class1.alleles), sorted(SLA_HAPLOTYPES["Hp-2.0"]))
+    eq_([g.to_string() for g in class1.absent_genes], ["SLA-3"])
+
+    class2 = parse("Hp-2.05 class II", required_result_types=[Haplotype])
+    eq_(sorted(a.to_string() for a in class2.alleles), sorted(SLA_HAPLOTYPES["Hp-0.05"]))
+    eq_(class2.absent_genes, ())
+
+    susc = parse("Hp-10.11", default_species="Sus scrofa")
+    eq_(susc.to_string(), "Susc-Hp-10.11")
+    eq_(len(susc.alleles), 6)
+
+    eq_(
+        parse("Hp-10.11", species="HLA", raise_on_error=False),
+        None,
+    )
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "Hp-1.1",
+        "Hp-1a.03",
+        "Hp-63.02",
+        "Hp-75.02",
+        "Hp-0.0",
+        "Hp-00.00",
+        "Hp-004a.05",
+        "Hp-4a.005",
+    ],
+)
+def test_combined_hp_requires_both_curated_halves(bad):
+    eq_(parse(bad, raise_on_error=False), None)
+
+
 # ---------------------------------------------------------------------------
 # The general form of the bug: a haplotype that quietly loses its alleles
 # ---------------------------------------------------------------------------
