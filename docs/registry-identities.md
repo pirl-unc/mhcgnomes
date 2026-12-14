@@ -113,9 +113,23 @@ Many abandoned tombstone records retain a designation that also occurs in a publ
 accession's history (for example `Mafa-B*051:06:03` on abandoned `NHP11987` and in
 the history of public `NHP04329` / `Mafa-B*051:26`). Latest recorded names retain
 precedence over historical redirects, so name-only lookup resolves to the retained
-record (`NHP11987`). The source does not explicitly state accession equivalence; the
-records are not merged. Evidence and follow-up for `NHP11987`/`NHP11988` are recorded
-in [#250](https://github.com/pirl-unc/mhcgnomes/issues/250).
+record (`NHP11987`).
+
+The IPD-MHC `v3.7.0.0` release report
+(`https://www.ebi.ac.uk/ipd/mhc/version/v3700/`) and live API explain both
+`NHP11987` and `NHP11988` ([#250](https://github.com/pirl-unc/mhcgnomes/issues/250)).
+`v3.7.0.0` had exactly two renamed alleles (`Renamed (2)`): `NHP04329`
+(`Mafa-B*051:06:03` renamed to `Mafa-B*051:26`, modified `2021-05-12`) and
+`NHP06420` (`Mafa-DQA1*01:16:01` renamed to `Mafa-DQA1*01:16:02`, modified
+`2021-05-31`). On `2021-05-31`, `NHP04701` was also extended from
+`Mafa-DQA1*01:16` to `Mafa-DQA1*01:16:01`. On `2021-07-02`, IPD-MHC created two
+consecutive empty `abandoned` records (`NHP11987` and `NHP11988`, with no
+sequence, INSDC accession, features, or `replaced_by` link) carrying the two
+vacated names: `NHP11987` (`Mafa-B*051:06:03`, vacated by `NHP04329`) and
+`NHP11988` (`Mafa-DQA1*01:16:01`, vacated by `NHP06420` rather than `NHP04701`).
+Because IPD-MHC records no explicit accession equivalence or replacement link,
+and because `Mafa-DQA1*01:16:01` moved from `NHP06420` to `NHP04701`, neither
+tombstone is merged into a public accession.
 
 Shared latest names in the pinned 3.17.0.0 XML include `Mafa-DQA1*01:16:01` (public
 `NHP04701` and abandoned `NHP11988`), `DLA-DRB1*097:01` (public `DLA04910` and public

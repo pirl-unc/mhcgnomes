@@ -6400,8 +6400,8 @@
     "mhc_class": "I",
     "locus": "B",
     "record_source": "https://www.ebi.ac.uk/cgi-bin/ipd/api/allele/NHP11987?project=mhc",
-    "record_checked": "2026-11-04",
-    "note": "Listed under Abandoned. The source gives no replacement; retain this accession identity and its recorded names. Its designation also occurs in NHP04329 history (https://www.ebi.ac.uk/cgi-bin/ipd/api/allele/NHP04329?project=mhc). No accession equivalence is asserted; retain latest-recorded-name precedence. Follow-up: https://github.com/pirl-unc/mhcgnomes/issues/250.",
+    "record_checked": "2026-12-14",
+    "note": "Listed under Abandoned in IPD-MHC v3.7.0.0 with no sequence, INSDC link, or replacement (assigned and modified 2021-07-02). v3.7.0.0 Renamed (2) renamed NHP04329 from Mafa-B*051:06:03 to Mafa-B*051:26 (2021-05-12, https://www.ebi.ac.uk/cgi-bin/ipd/api/allele/NHP04329?project=mhc), and NHP11987 is the consecutive empty tombstone for that vacated name. Because IPD-MHC records no replacement link, retain this accession identity and latest-recorded-name precedence without merging (https://github.com/pirl-unc/mhcgnomes/issues/250).",
     "related_records": [
       {
         "source": "IPD-MHC-3.17.0.0.xml",
@@ -6430,8 +6430,8 @@
     "mhc_class": "II",
     "locus": "DQA1",
     "record_source": "https://www.ebi.ac.uk/cgi-bin/ipd/api/allele/NHP11988?project=mhc",
-    "record_checked": "2026-11-04",
-    "note": "Listed under Abandoned. The source gives no replacement; retain this accession identity and its recorded names. The latest name is also assigned to public NHP04701. Preserve both accession candidates; no equivalence is established. Follow-up: https://github.com/pirl-unc/mhcgnomes/issues/250.",
+    "record_checked": "2026-12-14",
+    "note": "Listed under Abandoned in IPD-MHC v3.7.0.0 with no sequence, INSDC link, or replacement (assigned and modified 2021-07-02). v3.7.0.0 Renamed (2) renamed NHP06420 from Mafa-DQA1*01:16:01 to Mafa-DQA1*01:16:02 (2021-05-31, https://www.ebi.ac.uk/cgi-bin/ipd/api/allele/NHP06420?project=mhc) on the same day NHP04701 was extended from Mafa-DQA1*01:16 to Mafa-DQA1*01:16:01 (https://www.ebi.ac.uk/cgi-bin/ipd/api/allele/NHP04701?project=mhc). NHP11988 is the empty tombstone for NHP06420's vacated name, not NHP04701; preserve both accession candidates for Mafa-DQA1*01:16:01 without merging (https://github.com/pirl-unc/mhcgnomes/issues/250).",
     "related_records": [
       {
         "source": "IPD-MHC-3.17.0.0.xml",
