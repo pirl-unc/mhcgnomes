@@ -35,6 +35,14 @@
 #     36231100, PMC9563624) and Table 2 of Ando et al., Animals 2024 (PMID
 #     39000468, PMC11242825), which also independently confirm Hp-6.0 and
 #     Hp-17.0.
+#   * Eight additional ISAG-designated class I haplotypes (Hp-4a.0, 21.0,
+#     26a.0, 26b.0, 37.0, 58.0, 64.0, 73.0) and standardized SLA-3*04:04 for
+#     Hp-62.0 from sequence-based typing in Table 2 & Table 3 of Gao et al.,
+#     Front Immunol 2017 (PMID 28360911, PMC5350106; Canadian SPF Yorkshire &
+#     Landrace); plus Hp-59.0, Hp-75.0, and five complete 3-locus class II
+#     Hp-0.y haplotypes (Hp-0.02, 0.05, 0.11, 0.13, 0.15b) from Table 1 of
+#     Kumar et al., NPJ Vaccines 2026 (PMID 41680174, PMC13009383), with
+#     DRB1/DQB1 cross-corroborated against Gao et al. 2017 and Ando et al. 2022.
 ##########################################
 SLA:
   # Large White. Table 2: SLA-1*0101, SLA-3*0101, SLA-2*0101.
@@ -55,6 +63,12 @@ SLA:
     - 1*07:01
     - 2*02:01
     - 3*Blank
+  # NIH, Duroc, Yorkshire (Hp-4a.4a class I). Gao et al. 2017 (PMID 28360911,
+  # PMC5350106) Table 3; corroborated by Kumar et al. 2026 (PMC13009383) Table 1.
+  Hp-4a.0:
+    - 1*04:01:01
+    - 3*04:01
+    - 2*04:01
   # Yucatan miniature pigs; the most prevalent class I haplotype in Danish
   # commercial pigs by its low-resolution counterpart Lr-4.0.
   Hp-4b.0:
@@ -94,6 +108,21 @@ SLA:
     - 1*10:02
     - 3*01:01
     - 2*11:01:02
+  # Yorkshire (Hp-21.22 class I). Gao et al. 2017 (PMID 28360911, PMC5350106) Table 3.
+  Hp-21.0:
+    - 1*07:03
+    - 3*06:01
+    - 2*05:05
+  # Yorkshire / Landrace (Hp-26a.23 class I). Gao et al. 2017 (PMC5350106) Table 3.
+  Hp-26a.0:
+    - 1*08:08
+    - 3*05:02
+    - 2*10:05
+  # Yorkshire / Landrace (Hp-26b.23 & Hp-26b.4a class I). Gao et al. 2017 (PMC5350106) Table 3.
+  Hp-26b.0:
+    - 1*08:11
+    - 3*05:02
+    - 2*10:06
   # Landrace. Two SLA-1 alleles again, "0901(a), 1501(b)".
   Hp-28.0:
     - 1*09:01
@@ -119,18 +148,76 @@ SLA:
     - 1*13:01
     - 3*05:02
     - 2*10:01
+  # Yorkshire (Hp-37.24 class I). Gao et al. 2017 (PMID 28360911, PMC5350106) Table 3.
+  Hp-37.0:
+    - 1*07:04
+    - 3*05:06
+    - 2*09:05
   # Microminipig (Hp-43.37 class I). Ando et al. 2022 (PMC9563624) Table 1 &
   # Ando et al. 2024 (PMC11242825) Table 2.
   Hp-43.0:
     - 1*11:04
     - 3*04:01
     - 2*04:02:02
-  # Landrace. Table 2 gives SLA-3 as "04hb06", a provisional designation rather
-  # than a committee-assigned allele name, so only the two named alleles are
-  # listed.
+  # Yorkshire (Hp-58.2 class I). Gao et al. 2017 (PMID 28360911, PMC5350106) Table 3.
+  Hp-58.0:
+    - 1*08:07
+    - 3*03:06
+    - 2*09:03
+  # Commercial crossbred pig (pig 48). Kumar et al. 2026 (PMID 41680174, PMC13009383)
+  # Table 1; corroborated by Lr-59.0 (1*11, 3*05, 2*16:02).
+  Hp-59.0:
+    - 1*11:03
+    - 3*05:03
+    - 2*16:02
+  # Landrace (Hp-62.12a class I). Bækbo et al. 2017 (PMC5472656) Table 2 listed
+  # provisional SLA-3*04hb06; Gao et al. 2017 (PMID 28360911, PMC5350106) Tables
+  # 2 & 3 confirm ISAG-standardized SLA-3*04:04 and SLA-2*06:02:01.
   Hp-62.0:
     - 1*14:01
-    - 2*06:02
+    - 3*04:04
+    - 2*06:02:01
+  # Landrace (Hp-64.23 & Hp-64.8b class I). Gao et al. 2017 (PMC5350106) Table 3.
+  Hp-64.0:
+    - 1*14:01
+    - 3*05:02
+    - 2*10:04
+  # Landrace (Hp-73.12b class I). Gao et al. 2017 (PMID 28360911, PMC5350106) Table 3.
+  Hp-73.0:
+    - 1*15:01
+    - 3*04:02
+    - 2*02:02
+  # Commercial crossbred pig (pig 46). Kumar et al. 2026 (PMID 41680174, PMC13009383) Table 1.
+  Hp-75.0:
+    - 1*04:01:02
+    - 3*04:03
+    - 2*11:05
+
+  # ---- high-resolution class II haplotypes (Hp-0.y) ----
+  # Complete 3-locus (DRB1, DQB1, DQA) sequences from Kumar et al., NPJ Vaccines
+  # 2026 (PMID 41680174, PMC13009383) Table 1, with DRB1/DQB1 corroborated by
+  # Gao et al. 2017 (PMID 28360911, PMC5350106) Table 3 or Ando et al. 2022
+  # (PMID 36231100, PMC9563624) Table 1 and allele groups matching Lr-0.y (#162).
+  Hp-0.02:
+    - DRB1*02:01
+    - DQB1*02:01
+    - DQA*02:01
+  Hp-0.05:
+    - DRB1*05:01
+    - DQB1*02:01
+    - DQA*02:02:02
+  Hp-0.11:
+    - DRB1*09:01
+    - DQB1*04:02
+    - DQA*03:01
+  Hp-0.13:
+    - DRB1*04:03
+    - DQB1*03:03
+    - DQA*02:04:02
+  Hp-0.15b:
+    - DRB1*04:02
+    - DQB1*02:02
+    - DQA*02:02:02
 
   ##########################################################################
   # Low-resolution (Lr-) haplotypes
@@ -409,6 +496,12 @@ SLA:
     - 1*15
     - 3*05
     - 2*10
+  # Gao et al. 2017 (PMID 28360911, PMC5350106) Table 3 (Hp-73.12b class I:
+  # 1*15:01, 3*04:02, 2*02:02).
+  Lr-73.0:
+    - 1*15
+    - 3*04
+    - 2*02
 
   # ---- low-resolution class II haplotypes ----
   Lr-0.01:
