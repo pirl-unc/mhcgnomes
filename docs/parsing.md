@@ -367,3 +367,42 @@ The scalar functions share a bounded cache for explicit class I names with
 standard numeric fields. They consult the species and gene ontology and defer
 alias keys, registry identities, names requiring padding, suffixes and ambiguous
 syntax to the full parser. No table is loaded to prime this cache.
+
+### Compact NetMHCpan names and longer allele fields
+
+Version 3.107.2, 24 December 2026. The same loop also runs on all 11,101
+distinct first-column names in the checked-in [NetMHCpan 4.1](https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/)
+inventory. Omit the CSV argument to make 44,404 calls per pass.
+
+```bash
+PYTHONPATH=. python evaluation/benchmark_parsing.py
+```
+
+Both versions returned 22,198 class I parses and 22,198 classifications.
+`BoLA-amani.1` and `BoLA-gb1.7` parse without filters but lack a curated
+class. The benchmark checks these two expected omissions under both alias
+policies and fails on any other missing result.
+
+The table compares three fresh processes per workload and version on the
+same M1 Pro with CPython 3.12.6. Values are medians. The machine was under
+variable load, so wall times include substantial scheduling delays.
+
+| Input | Version | Cold wall | Cold CPU | Warm wall | Warm CPU | Peak RSS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| MHCflurry | 3.107.1 | 1.056 s | 0.530 s | 0.274 s | 0.109 s | 105 MiB |
+| MHCflurry | 3.107.2 | 0.843 s | 0.331 s | 0.142 s | 0.048 s | 107 MiB |
+| NetMHCpan | 3.107.1 | 22.120 s | 8.324 s | 1.771 s | 0.361 s | 158 MiB |
+| NetMHCpan | 3.107.2 | 2.307 s | 0.862 s | 0.109 s | 0.052 s | 99 MiB |
+
+The scalar shortcut recognizes numeric fields on longer loci such as
+`Mamu-B16*01:01`, four-digit second fields such as `HLA-A*02:1000`, and
+compact HLA names such as `HLA-A02:01`. It preserves the input spelling.
+A compact name can also identify a serotype. For example, `HLA-B39:01`
+can match `B3901` when punctuation is ignored. The full parser chooses
+among these interpretations using the requested filters.
+
+The allele cache holds up to 65,536 entries, including separate filtered
+and unfiltered results because the nested gene can keep different raw
+spellings. A second cache holds up to 32,768 classifications by input
+spelling under the default species policy. It uses the same classification
+function as the full parser.

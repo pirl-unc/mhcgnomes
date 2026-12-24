@@ -11,6 +11,7 @@
 # limitations under the License.
 
 import re
+from functools import lru_cache
 
 from .accessioned_allele import AccessionedAllele
 from .allele import Allele
@@ -45,7 +46,7 @@ from .species import (
     prefix_is_derived_for,
     unambiguous_prefix_for,
 )
-from .standard_format import has_standard_allele_separators, standard_class1_allele
+from .standard_format import is_class1_allele_candidate, standard_class1_allele
 from .supertype import Supertype
 
 
@@ -709,6 +710,15 @@ def build_gene_class_info_from_token(species: Species, gene_token: str, raw_stri
     return None
 
 
+@lru_cache(maxsize=32768)
+def standard_gene_class_info(name: str) -> GeneClassInfo | None:
+    """Reuse the immutable classification for repeated explicit allele names."""
+    parsed = standard_class1_allele(name, True)
+    if parsed is None:
+        return None
+    return build_gene_class_info_from_parsed(parsed, name)
+
+
 def parse_gene_class(
     raw_string: str,
     default_species=DEFAULT_SPECIES_PREFIX,
@@ -781,20 +791,20 @@ def parse_gene_class(
     # A standard class I name has a single interpretation. Reuse the
     # filtered parse if available. The spelling of its nested gene is not
     # used by GeneClassInfo, which records the canonical name.
-    parsed = None
     if (
-        has_standard_allele_separators(raw_string)
+        is_class1_allele_candidate(raw_string)
         and species is None
         and default_species == DEFAULT_SPECIES_PREFIX
     ):
-        parsed = standard_class1_allele(raw_string, True)
-    if parsed is None:
-        parsed = parse(
-            raw_string,
-            default_species=default_species,
-            species=species,
-            raise_on_error=False,
-        )
+        info = standard_gene_class_info(raw_string)
+        if info is not None:
+            return info
+    parsed = parse(
+        raw_string,
+        default_species=default_species,
+        species=species,
+        raise_on_error=False,
+    )
     if parsed is not None:
         info = build_gene_class_info_from_parsed(parsed, raw_string)
         if info is not None:
@@ -1010,7 +1020,7 @@ def parse(
     preferred_result_types = normalize_result_types(preferred_result_types)
     required_result_types = normalize_result_types(required_result_types)
     if (
-        has_standard_allele_separators(raw_string)
+        is_class1_allele_candidate(raw_string)
         and species is None
         and default_species == DEFAULT_SPECIES_PREFIX
         and not verbose
