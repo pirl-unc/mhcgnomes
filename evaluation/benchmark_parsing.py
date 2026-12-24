@@ -1,7 +1,8 @@
-"""Run issue #382's MHCflurry workload in a fresh interpreter.
+"""Run the MHCflurry (#382) or NetMHCpan (#386) workload in a fresh interpreter.
 
-Pass the 2.3.0 presentation bundle's allele_sequences.csv. Imports, validation,
-and optional JSONL comparisons are outside the two independently timed passes.
+Pass the MHCflurry 2.3.0 presentation bundle's allele_sequences.csv or omit it
+for the checked-in NetMHCpan 4.1 inventory. Imports, file I/O and optional
+JSONL comparisons are outside the two independently timed passes.
 """
 
 import argparse
@@ -43,25 +44,29 @@ def restricted_parse(name, aliases, raise_on_error):
     )
 
 
-def bench(names, label):
+def bench(names, label, expected_missing=()):
+    missing = []
     start, cpu = perf_counter(), process_time()
-    parsed = classified = 0
     for aliases in (False, True):
         for name in names:
             result = restricted_parse(name, aliases, False)
             info = parse_gene_class(name, raise_on_error=False)
-            parsed += result is not None
-            classified += info is not None
+            if result is None or info is None:
+                missing.append((aliases, name, result is None, info is None))
     elapsed, used = perf_counter() - start, process_time() - cpu
+    expected = [
+        (aliases, name, True, True) for aliases in (False, True) for name in expected_missing
+    ]
+    if missing != expected:
+        raise ValueError(f"Unexpected missing outcomes: {missing[:10]!r}, expected {expected!r}")
+    successes = 2 * len(names) - len(missing)
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     mib = rss / (1024**2 if sys.platform == "darwin" else 1024)
     print(
         f"{label}: wall {elapsed:.4f}s CPU {used:.4f}s peak {mib:.1f} MiB "
-        f"parsed {parsed} classified {classified}",
+        f"parsed {successes} classified {successes}",
         flush=True,
     )
-    if parsed != 40_000 or classified != 40_000:
-        raise ValueError("Incomplete workload")
 
 
 def snapshot(fn, *args, **kwargs):
@@ -116,17 +121,28 @@ def write_snapshot(names, path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv", type=Path)
+    parser.add_argument("csv", type=Path, nargs="?", help="MHCflurry presentation allele table")
     parser.add_argument("--snapshot", type=Path, help="Write JSONL for comparison across versions")
     args = parser.parse_args()
-    if hashlib.sha256(args.csv.read_bytes()).hexdigest() != CSV_SHA256:
-        parser.error("Expected the MHCflurry 2.3.0 presentation allele table from #382")
-    with args.csv.open(newline="") as f:
-        names = [r["allele"] for r in csv.DictReader(f)]
-    if len(set(names[:20_000])) != 20_000:
-        parser.error("Expected 20,000 distinct names")
+    if args.csv is None:
+        inventory = Path(__file__).with_name("netmhcpan-4.1-alleles.txt")
+        names = list(
+            dict.fromkeys(line.split("\t")[0] for line in inventory.read_text().splitlines())
+        )
+        if len(names) != 11_101:
+            parser.error("Expected 11,101 distinct NetMHCpan names")
+        # Both parse without filters but have no curated MHC class.
+        expected_missing = ("BoLA-amani.1", "BoLA-gb1.7")
+    else:
+        if hashlib.sha256(args.csv.read_bytes()).hexdigest() != CSV_SHA256:
+            parser.error("Expected the MHCflurry 2.3.0 presentation allele table from #382")
+        with args.csv.open(newline="") as f:
+            names = [r["allele"] for r in csv.DictReader(f)]
+        if len(set(names[:20_000])) != 20_000:
+            parser.error("Expected 20,000 distinct names")
+        expected_missing = ()
     print(__version__, platform.machine(), platform.python_version())
-    bench(names[:20_000], "cold")
-    bench(names[:20_000], "warm")
+    bench(names[:20_000], "cold", expected_missing)
+    bench(names[:20_000], "warm", expected_missing)
     if args.snapshot:
         write_snapshot(names, args.snapshot)

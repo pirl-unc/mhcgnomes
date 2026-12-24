@@ -130,10 +130,20 @@ def test_scalar_standard_names_match_parser_with_and_without_filters(aliases, fi
     for name in (
         "HLA-A*01:01",
         "HLA-A*02:1000",
+        "HLA-A02:01",
+        "HLA-A02:172",
+        "HLA-A02:01N",
+        "HLA-C16:15",
+        "HLA-G01:01",
+        "HLA-DRB104:01",
         "HLA-A*01:01L",
         "HLA-C*16:15",
         "HLA-A*02:01:01:01",
         "Mamu-A1*001:01",
+        "Mamu-B11L*01:02",
+        "Mamu-B02Ps*01:01",
+        "Mamu-B16*01:01",
+        "BoLA-NC10*001:01",
         "Mamu-A2*05:05",
         "Mamu-F*02:01",
         "Mamu-B*08:01",
@@ -166,14 +176,47 @@ def test_scalar_standard_names_match_parser_with_and_without_filters(aliases, fi
             assert parse_gene_class(name).to_record() == info.to_record()
 
 
-def test_compact_inputs_do_not_displace_standard_alleles():
+def test_unsupported_spellings_do_not_displace_standard_alleles():
     before = standard_class1_allele.cache_info()
-    for name in ("HLA-A02:01", "Patr-A0101", "Mamu-A1:00101", "A*02:01", "HLA-A*02"):
+    for name in ("HLA-B3901", "HLA-A02:01N", "Patr-A0101", "Mamu-A1:00101", "A*02:01", "HLA-A*02"):
         expected = Parser().parse(name)
         assert parse(name) == expected
         assert parse(name, only_class1=True) == expected
         assert parse_gene_class(name) == build_gene_class_info_from_parsed(expected, name)
     assert standard_class1_allele.cache_info() == before
+
+
+@pytest.mark.parametrize("name", ["HLA-A02:01", "HLA-A*02:1000", "Mamu-B16*01:01"])
+def test_repeated_class1_calls_reuse_results_without_losing_input_spelling(name):
+    parsed = parse(name, only_class1=True)
+    assert parsed is parse(name, use_allele_aliases=True, required_result_types=Allele)
+    assert parsed.raw_string == name
+    info = parse_gene_class(name)
+    assert info is parse_gene_class(name)
+    assert info.raw_string == name
+    assert info.to_record() == build_gene_class_info_from_parsed(parsed, name).to_record()
+
+
+@pytest.mark.parametrize(
+    "name", ["HLA-B27:08", "HLA-B39:01", "HLA-B39:02", "HLA-B40:05", "HLA-B51:02", "HLA-B51:03"]
+)
+def test_compact_hla_serotypes_keep_candidate_selection_and_gene_spelling(name):
+    assert isinstance(parse(name, preferred_result_types=Serotype), Serotype)
+    assert parse(name, only_class1=True).gene.raw_string == "b"
+    collapsed = parse(name, collapse_singleton_serotypes=True, preferred_result_types=Allele)
+    assert isinstance(collapsed, Allele)
+    assert collapsed.gene.raw_string == "B"
+    assert collapsed.raw_string == name
+
+
+def test_compact_hla_preserves_alias_and_filter_semantics():
+    assert parse("HLA-C16:15").to_string() == "HLA-C*16:15"
+    assert parse("HLA-C16:15", use_allele_aliases=True).to_string() == "HLA-C*16:201"
+    assert parse("HLA-A02:01", max_allele_fields=1).allele_fields == ("02",)
+    assert parse("HLA-A02:01", only_class2=True, raise_on_error=False) is None
+    assert parse("HLA-A02:01", required_result_types=Gene, raise_on_error=False) is None
+    assert parse_gene_class("HLA-A02:01").gene_name == "A"
+    assert parse_gene_class("HLA-A02:01", species="mouse", raise_on_error=False) is None
 
 
 def test_only_unambiguous_names_share_standard_alleles_across_alias_policies():

@@ -31,13 +31,24 @@ _standard_allele_regex_str = (
 _standard_allele_regex = re.compile(_standard_allele_regex_str)
 
 
-def has_standard_allele_separators(name: str) -> bool:
-    """Cheap prerequisite for caching an explicit multi-field allele.
+# NetMHCpan 4.1 uses HLA-A01:01 in its allele list and input examples.
+# https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/
+_compact_hla = re.compile(r"(HLA)-([A-Z])([0-9]{2}:[0-9]{2,3})")
+# The general parser already accepts Mamu-B16*01:01 (IPD-MHC NHP02513)
+# and four-digit second fields such as HLA-A*02:1000 (IMGT/HLA HLA31495).
+_explicit_numeric = re.compile(
+    r"([A-Za-z]+)-([A-Za-z0-9]+)\*([0-9]{2,3}:[0-9]{2,4}(?::[0-9]{2}){0,2})"
+)
 
-    The full match still decides eligibility. Checking before the cache keeps
-    compact spellings from evicting useful results in both parsing modes.
-    """
-    return type(name) is str and "*" in name and ":" in name and "-" in name
+
+def is_class1_allele_candidate(name: str) -> bool:
+    """Exclude unsupported spellings before allocating cache entries."""
+    return (
+        type(name) is str
+        and ":" in name
+        and "-" in name
+        and ("*" in name or _compact_hla.fullmatch(name) is not None)
+    )
 
 
 @lru_cache(maxsize=4096)
@@ -67,23 +78,28 @@ def standard_class1_gene(prefix: str, locus: str):
 
 @lru_cache(maxsize=65536)
 def standard_class1_allele(name: str, filtered: bool) -> Allele | None:
-    """Share one unambiguous, already normalized allele across alias policies.
-
-    Only take the numeric, explicit, multi-field subset of the existing standard
-    grammar. Filtered parsing uses the lowercased token for the nested Gene's
-    raw_string, whereas explicit-prefix parsing preserves the original locus.
-    """
-    match = _standard_allele_regex.fullmatch(name)
-    if not match or not match[1] or not match[4] or match[7] or not name.isascii():
+    """Share one unambiguous, already normalized allele across alias policies."""
+    compact = "*" not in name
+    pattern = _compact_hla if compact else _explicit_numeric
+    match = pattern.fullmatch(name)
+    if match is None:
         return None
-    locus = match[2].lower() if filtered else match[2]
-    resolved = standard_class1_gene(match[1][:-1], locus)
+    prefix, locus, fields = match.groups()
+    # The tokenizer lowercases a filtered gene. The explicit-prefix
+    # parser keeps the supplied case on Gene.raw_string.
+    resolved = standard_class1_gene(prefix, locus.lower() if filtered else locus)
     if resolved is None:
         return None
     gene, width, aliases, known = resolved
-    fields = name.partition("*")[2]
+    if compact:
+        # Punctuation-blind lookups can turn B39:01 into serotype B3901.
+        # Leave selection and singleton collapse to the ordinary parser.
+        token = locus + fields
+        species = gene.species
+        if token in species.serotypes or token in species.haplotypes or token in species.supertypes:
+            return None
     if (
-        len(match[3]) < width
+        fields.index(":") < width
         or fields in aliases
         or get_registry_identities(name)
         or (known and any(fields in table for table in known))

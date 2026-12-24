@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from mhcgnomes import Species, parse
+from mhcgnomes import Species, parse, parse_gene_class
 from mhcgnomes.tokenize import tokenize
 
 
@@ -21,6 +21,15 @@ def test_parse_returns_immutable_cached_result():
     assert result3.raw_string == "HLA-A*02:01"
     assert result3.gene.name == "A"
     assert result3.to_string() == "HLA-A*02:01"
+
+
+def test_cached_classification_is_immutable_and_keeps_the_original_spelling():
+    info = parse_gene_class("HLA-A02:01")
+    with pytest.raises(FrozenInstanceError):
+        info.gene_name = "B"
+    assert parse_gene_class("HLA-A02:01").gene_name == "A"
+    assert parse_gene_class("HLA-A*02:01").raw_string == "HLA-A*02:01"
+    assert info.raw_string == "HLA-A02:01"
 
 
 def test_tokenize_returns_immutable_cached_result():

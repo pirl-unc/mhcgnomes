@@ -26,10 +26,9 @@ class Result:
     def __init__(self, raw_string=None):
         object.__setattr__(self, "raw_string", raw_string)
 
-    @staticmethod
-    def _set_field(instance, field_name, field_value):
-        """Set an attribute on a frozen :class:`Result` instance during construction."""
-        object.__setattr__(instance, field_name, field_value)
+    # Frozen constructors use the same setter as dataclasses without an
+    # extra Python call for every attribute.
+    _set_field = staticmethod(object.__setattr__)
 
     # Where the species on this result came from. Parser.parse records the
     # inputs; the value is worked out on first access and memoized here.
