@@ -45,6 +45,7 @@ from .species import (
     prefix_is_derived_for,
     unambiguous_prefix_for,
 )
+from .standard_format import standard_class1_allele
 from .supertype import Supertype
 
 
@@ -377,7 +378,9 @@ def chain_for_species_gene(species: Species, gene_name: str, mhc_class: str | No
     return species.class2_gene_name_to_chain_type.get(gene_name)
 
 
-def build_gene_class_info_from_parsed(parsed: Result, raw_string: str):
+def build_gene_class_info_from_parsed(
+    parsed: Result | None, raw_string: str
+) -> GeneClassInfo | None:
     """Build a :class:`GeneClassInfo` summary from an already-parsed :class:`Result`.
 
     Parameters
@@ -775,12 +778,19 @@ def parse_gene_class(
             raise ParseError(f"Unknown species '{species}'")
         return None
 
-    parsed = parse(
-        raw_string,
-        default_species=default_species,
-        species=species,
-        raise_on_error=False,
-    )
+    # A standard class I name has a single interpretation. Reuse the
+    # filtered parse if available. The spelling of its nested gene is not
+    # used by GeneClassInfo, which records the canonical name.
+    parsed = None
+    if species is None and default_species == DEFAULT_SPECIES_PREFIX and type(raw_string) is str:
+        parsed = standard_class1_allele(raw_string, True)
+    if parsed is None:
+        parsed = parse(
+            raw_string,
+            default_species=default_species,
+            species=species,
+            raise_on_error=False,
+        )
     if parsed is not None:
         info = build_gene_class_info_from_parsed(parsed, raw_string)
         if info is not None:
@@ -995,6 +1005,20 @@ def parse(
 
     preferred_result_types = normalize_result_types(preferred_result_types)
     required_result_types = normalize_result_types(required_result_types)
+    if (
+        species is None
+        and default_species == DEFAULT_SPECIES_PREFIX
+        and type(raw_string) is str
+        and not verbose
+        and not only_class2
+        and not max_allele_fields
+        and (not required_result_types or Allele in required_result_types)
+    ):
+        filtered = bool(preferred_result_types or required_result_types or only_class1)
+        allele = standard_class1_allele(raw_string, filtered)
+        if allele is not None:
+            return allele
+
     parser = cached_parser(
         use_allele_aliases=use_allele_aliases,
         collapse_singleton_haplotypes=collapse_singleton_haplotypes,

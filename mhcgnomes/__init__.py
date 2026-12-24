@@ -25,7 +25,13 @@ if TYPE_CHECKING:
     from .class2_locus import Class2Locus
     from .dataframe import dataframe_from_parsed_objects, dataframe_from_string_list
     from .errors import ParseError
-    from .function_api import cached_parser, infer_mhc_class, parse, parse_gene_class
+    from .function_api import (
+        build_gene_class_info_from_parsed,
+        cached_parser,
+        infer_mhc_class,
+        parse,
+        parse_gene_class,
+    )
     from .gene import Gene
     from .gene_class_info import GeneClassInfo
     from .haplotype import Haplotype
@@ -67,6 +73,7 @@ LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "Serotype": (".serotype", "Serotype"),
     "Species": (".species", "Species"),
     "Supertype": (".supertype", "Supertype"),
+    "build_gene_class_info_from_parsed": (".function_api", "build_gene_class_info_from_parsed"),
     "cached_parser": (".function_api", "cached_parser"),
     "dataframe_from_parsed_objects": (".dataframe", "dataframe_from_parsed_objects"),
     "dataframe_from_string_list": (".dataframe", "dataframe_from_string_list"),
@@ -151,6 +158,7 @@ __all__ = [
     "Serotype",
     "Species",
     "Supertype",
+    "build_gene_class_info_from_parsed",
     "cached_parser",
     "dataframe_from_parsed_objects",
     "dataframe_from_string_list",

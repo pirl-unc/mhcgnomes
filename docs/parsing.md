@@ -316,3 +316,54 @@ results have those common columns even without a record schema.
 `raise_on_error=False`, `None`/`ParseError` outcomes. Its input column uses
 `raw_string`, or `None` when the original text is unavailable. Both DataFrames
 and CLI rendering share the public [outcome-row API](helper-api.md).
+
+## Parsing a table and reusing gene classifications
+
+For a table, `dataframe_from_string_list` preserves input order and accepts the
+same filters as `parse`. With `raise_on_error=False`, missing and invalid names
+keep their rows and carry an error message.
+
+```python
+from mhcgnomes import dataframe_from_string_list
+
+table = dataframe_from_string_list(
+    ["HLA-A*02:01", "Mamu-A1*001:01", "n/a"], only_class1=True, raise_on_error=False
+)
+```
+
+If you already have a parsed object, `build_gene_class_info_from_parsed(result, name)`
+describes that interpretation. For the independent classification of the original
+string, use `parse_gene_class(name)`. It can classify names rejected by a restricted
+parse and may choose a different interpretation when aliases or filters apply.
+
+## Cold parsing benchmark
+
+Version 3.107.0, 23 December 2026. The scalar benchmark uses the first 20,000
+distinct names in file order from the [MHCflurry 2.3.0 presentation bundle](https://github.com/openvax/mhcflurry/releases/download/2.3.0/models_class1_presentation.20260928.tar.bz2).
+It checks the CSV digest, runs one class I parse and one gene classification per
+name with aliases off and then on, and repeats the same 80,000 calls warm.
+Imports and file reads precede the timer.
+
+```bash
+PYTHONPATH=. python evaluation/benchmark_parsing.py models/affinity_predictor/allele_sequences.csv
+```
+
+Medians of three fresh single-process runs on an Apple M1 Pro, macOS arm64,
+CPython 3.12.6, using the [issue #382 loop](https://github.com/pirl-unc/mhcgnomes/issues/382).
+Peak RSS includes imports. System load affects wall time.
+
+| Version | Cold wall | Cold CPU | Warm wall | Warm CPU | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3.106.0 | 6.659 s | 4.165 s | 0.871 s | 0.567 s | 207 MiB |
+| 3.107.0 | 0.403 s | 0.392 s | 0.091 s | 0.090 s | 102 MiB |
+
+Each pass returned 40,000 parsed results and 40,000 classifications.
+Use `--snapshot results.jsonl` after the CSV argument and compare files from two
+checkouts with `cmp`. This checks all 20,205 names plus 14 controls with both
+alias policies, including normalized names, annotations, species provenance,
+gene classification and errors. The two releases produced identical files.
+
+The scalar functions share a bounded cache for explicit class I names with
+standard numeric fields. They consult the species and gene ontology and defer
+alias keys, registry identities, names requiring padding, suffixes and ambiguous
+syntax to the full parser. No table is loaded to prime this cache.

@@ -11,10 +11,13 @@
 # limitations under the License.
 
 import re
+from functools import lru_cache
 
 from .allele import Allele
+from .common import normalize_string
 from .gene import Gene
-from .species import Species
+from .registry_identity import get_registry_identities
+from .species import Species, infer_species_from_prefix
 
 _standard_allele_regex_str = (
     r"([a-zA-Z]+-)?"  # optional species
@@ -26,6 +29,60 @@ _standard_allele_regex_str = (
     r"([a-zA-Z])?"  # optional annotation at the end of the allele
 )
 _standard_allele_regex = re.compile(_standard_allele_regex_str)
+
+
+@lru_cache(maxsize=4096)
+def standard_class1_gene(prefix: str, locus: str):
+    """Resolve an explicit standard locus once, deferring special naming rules."""
+    species = Species.get(prefix)
+    if species is None or species.prefix != prefix or species.is_mouse or species.is_rat:
+        return None
+    if infer_species_from_prefix(f"{prefix}-{locus}*") != (species, prefix):
+        return None
+    gene = Gene.get(species, locus)
+    if gene is None or not gene.is_class1 or gene.name.lower() != locus.lower():
+        return None
+    if species.gene_has_no_alleles(gene.name):
+        return None
+    # A known name can change spelling even when aliases are disabled.
+    names = species._allele_gene_names(gene.name)
+    known = tuple(species.known_alleles[n] for n in names if n in species.known_alleles)
+    prefixes = tuple(normalize_string(n) + "*" for n in names)
+    aliases = frozenset(
+        key.partition("*")[2]
+        for key in species.allele_aliases.normalized_keys()
+        if key.startswith(prefixes)
+    )
+    return gene, Allele._get_min_first_field_width(gene), aliases, known
+
+
+@lru_cache(maxsize=65536)
+def standard_class1_allele(name: str, filtered: bool) -> Allele | None:
+    """Share one unambiguous, already normalized allele across alias policies.
+
+    Only take the numeric, explicit, multi-field subset of the existing standard
+    grammar. Filtered parsing uses the lowercased token for the nested Gene's
+    raw_string, whereas explicit-prefix parsing preserves the original locus.
+    """
+    match = _standard_allele_regex.fullmatch(name)
+    if not match or not match[1] or not match[4] or match[7] or not name.isascii():
+        return None
+    locus = match[2].lower() if filtered else match[2]
+    resolved = standard_class1_gene(match[1][:-1], locus)
+    if resolved is None:
+        return None
+    gene, width, aliases, known = resolved
+    fields = name.partition("*")[2]
+    if (
+        len(match[3]) < width
+        or fields in aliases
+        or get_registry_identities(name)
+        or (known and any(fields in table for table in known))
+    ):
+        return None
+    result = Allele(gene, fields.split(":"), raw_string=name, normalize_fields=False)
+    result._set_field(result, "_species_source", "explicit")
+    return result
 
 
 def parse_standard_allele_format(
