@@ -45,7 +45,7 @@ from .species import (
     prefix_is_derived_for,
     unambiguous_prefix_for,
 )
-from .standard_format import standard_class1_allele
+from .standard_format import has_standard_allele_separators, standard_class1_allele
 from .supertype import Supertype
 
 
@@ -782,7 +782,11 @@ def parse_gene_class(
     # filtered parse if available. The spelling of its nested gene is not
     # used by GeneClassInfo, which records the canonical name.
     parsed = None
-    if species is None and default_species == DEFAULT_SPECIES_PREFIX and type(raw_string) is str:
+    if (
+        has_standard_allele_separators(raw_string)
+        and species is None
+        and default_species == DEFAULT_SPECIES_PREFIX
+    ):
         parsed = standard_class1_allele(raw_string, True)
     if parsed is None:
         parsed = parse(
@@ -1006,9 +1010,9 @@ def parse(
     preferred_result_types = normalize_result_types(preferred_result_types)
     required_result_types = normalize_result_types(required_result_types)
     if (
-        species is None
+        has_standard_allele_separators(raw_string)
+        and species is None
         and default_species == DEFAULT_SPECIES_PREFIX
-        and type(raw_string) is str
         and not verbose
         and not only_class2
         and not max_allele_fields

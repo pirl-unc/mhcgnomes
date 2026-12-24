@@ -31,6 +31,15 @@ _standard_allele_regex_str = (
 _standard_allele_regex = re.compile(_standard_allele_regex_str)
 
 
+def has_standard_allele_separators(name: str) -> bool:
+    """Cheap prerequisite for caching an explicit multi-field allele.
+
+    The full match still decides eligibility. Checking before the cache keeps
+    compact spellings from evicting useful results in both parsing modes.
+    """
+    return type(name) is str and "*" in name and ":" in name and "-" in name
+
+
 @lru_cache(maxsize=4096)
 def standard_class1_gene(prefix: str, locus: str):
     """Resolve an explicit standard locus once, deferring special naming rules."""
