@@ -166,6 +166,16 @@ def test_scalar_standard_names_match_parser_with_and_without_filters(aliases, fi
             assert parse_gene_class(name).to_record() == info.to_record()
 
 
+def test_compact_inputs_do_not_displace_standard_alleles():
+    before = standard_class1_allele.cache_info()
+    for name in ("HLA-A02:01", "Patr-A0101", "Mamu-A1:00101", "A*02:01", "HLA-A*02"):
+        expected = Parser().parse(name)
+        assert parse(name) == expected
+        assert parse(name, only_class1=True) == expected
+        assert parse_gene_class(name) == build_gene_class_info_from_parsed(expected, name)
+    assert standard_class1_allele.cache_info() == before
+
+
 def test_only_unambiguous_names_share_standard_alleles_across_alias_policies():
     name = "Mamu-A1*001:01"
     result = parse(name, only_class1=True, require_explicit_species=True)
