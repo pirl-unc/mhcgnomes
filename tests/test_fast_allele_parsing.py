@@ -2,9 +2,17 @@ from pathlib import Path
 
 import pytest
 
-from mhcgnomes.allele import Allele
+from mhcgnomes import (
+    Allele,
+    Gene,
+    ParseError,
+    build_gene_class_info_from_parsed,
+    parse,
+    parse_gene_class,
+)
 from mhcgnomes.parser import Parser
 from mhcgnomes.serotype import Serotype
+from mhcgnomes.standard_format import standard_class1_allele
 
 
 @pytest.mark.parametrize(
@@ -102,3 +110,73 @@ def test_fast_path_matches_general_parser_for_checked_in_netmhcpan_inventory():
     assert [result.to_string() for result in fast_results] == [
         result.to_string() for result in general_results
     ]
+
+
+@pytest.mark.parametrize("aliases", [True, False])
+@pytest.mark.parametrize("filtered", [True, False])
+def test_scalar_standard_names_match_parser_with_and_without_filters(aliases, filtered):
+    parser = Parser(use_allele_aliases=aliases)
+    options = (
+        {
+            "only_class1": True,
+            "required_result_types": [Allele, Gene],
+            "preferred_result_types": [Allele],
+        }
+        if filtered
+        else {}
+    )
+    # MHCflurry presentation 2.3.0 and boundary cases. Compare the public
+    # scalar shortcut against the independent full Parser entry point.
+    for name in (
+        "HLA-A*01:01",
+        "HLA-A*02:1000",
+        "HLA-A*01:01L",
+        "HLA-C*16:15",
+        "HLA-A*02:01:01:01",
+        "Mamu-A1*001:01",
+        "Mamu-A2*05:05",
+        "Mamu-F*02:01",
+        "Mamu-B*08:01",
+        "Mafa-B*140:01",
+        "SLA-1*01:01",
+        "BoLA-2*012:01",
+        "HLA-B3901",
+        "H-2-Db",
+        "HLA-Z*01:01",
+        "HLA-A*01:XX",
+        "n/a",
+        "???",
+    ):
+        expected = parser.parse(name, **options, raise_on_error=False)
+        actual = parse(name, **options, use_allele_aliases=aliases, raise_on_error=False)
+        assert type(actual) is type(expected)
+        assert actual == expected
+        if actual is None:
+            with pytest.raises(ParseError):
+                parse(name, **options, use_allele_aliases=aliases)
+            continue
+        assert actual.raw_string == expected.raw_string
+        assert actual.to_string() == expected.to_string()
+        assert actual.species_source == expected.species_source
+        if isinstance(actual, Allele):
+            assert actual.gene.raw_string == expected.gene.raw_string
+            assert actual.annotations == expected.annotations
+        if not aliases and not filtered:
+            info = build_gene_class_info_from_parsed(expected, name)
+            assert parse_gene_class(name).to_record() == info.to_record()
+
+
+def test_only_unambiguous_names_share_standard_alleles_across_alias_policies():
+    name = "Mamu-A1*001:01"
+    result = parse(name, only_class1=True, require_explicit_species=True)
+    assert result is standard_class1_allele(name, True)
+    assert result is parse(name, use_allele_aliases=True, required_result_types=Allele)
+    assert result.species_source == "explicit"
+    assert parse(name, species="human", raise_on_error=False) is None
+    assert parse(name, only_class2=True, raise_on_error=False) is None
+    assert parse(name, required_result_types=Gene, raise_on_error=False) is None
+    assert parse(name, max_allele_fields=1).allele_fields == ("001",)
+    for ambiguous in ("HLA-B3901", "HLA-C*16:15", "Mamu-F*02:01", "HLA-A*01:01L", "A*01:01"):
+        assert standard_class1_allele(ambiguous, True) is None
+    assert parse("HLA-C*16:15").to_string() == "HLA-C*16:15"
+    assert parse("HLA-C*16:15", use_allele_aliases=True).to_string() == "HLA-C*16:201"
