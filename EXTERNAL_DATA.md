@@ -117,7 +117,7 @@ history. Conflicting automatic targets are excluded; targets differing only by
 additional colon-separated fields select the longest supported target for a
 renamed legacy key. A spelling that is only a shorter colon-delimited prefix of
 its target is not redirected: history must not silently choose a more specific
-member of a partial name. Cycles fail
+member of a partial name. Such a recorded prefix also blocks a different accession from redirecting that same spelling (#389). Cycles fail
 regeneration. Historical bare names are excluded unless curated: they can name
 loci or haplotypes, so `Mamu-B17` remains a locus. Aliases remain opt-in.
 

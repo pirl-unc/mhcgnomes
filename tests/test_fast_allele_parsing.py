@@ -233,3 +233,65 @@ def test_only_unambiguous_names_share_standard_alleles_across_alias_policies():
         assert standard_class1_allele(ambiguous, True) is None
     assert parse("HLA-C*16:15").to_string() == "HLA-C*16:15"
     assert parse("HLA-C*16:15", use_allele_aliases=True).to_string() == "HLA-C*16:201"
+
+
+@pytest.mark.parametrize(
+    "raw,current,historical",
+    [
+        ("HLA-A9201", "HLA-A*92:01", "HLA-A*02:101:01"),
+        ("A*9201", "HLA-A*92:01", "HLA-A*02:101:01"),
+        ("BoLA-N:00901", "BoLA-N*009:01", "BoLA-1*009:01"),
+        ("Mamu-A2:0501", "Mamu-A2*05:01", "Mamu-A2*05:01:01:01"),
+        ("Eqca-1600101", "Eqca-16*001:01", "Eqca-16*001:01"),
+        ("Patr-A2301", "Patr-A*23:01", "Patr-A*22:01:01:01"),
+        ("Mamu-A3:1308", "Mamu-A3*13:08", "Mamu-A3*13:08:01:01"),
+    ],
+)
+def test_compact_class_i_names_preserve_alias_policy(raw, current, historical):
+    # HLA02538, BOLA03177, NHP01891, ELA04963, NHP01096 and NHP01927 (#389).
+    for aliases, expected in [(False, current), (True, historical)]:
+        result = parse(raw, use_allele_aliases=aliases)
+        assert result.raw_string == raw
+        assert result.to_string() == expected
+        assert (
+            parse(raw, only_class1=True, required_result_types=[Allele], use_allele_aliases=aliases)
+            == result
+        )
+        assert (
+            parse(raw, only_class2=True, raise_on_error=False, use_allele_aliases=aliases) is None
+        )
+        assert Parser(use_allele_aliases=aliases, verbose=True).parse(raw) == result
+        assert parse(historical, use_allele_aliases=aliases).to_string() == historical
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("Mamu-A100101", "Mamu-A1*001:01"),
+        ("Mamu-A100201", "Mamu-A1*002:01"),
+        ("Mamu-A102601", "Mamu-A1*026:01"),
+        ("Mamu-A200501", "Mamu-A2*005:01"),
+        ("Mamu-A301301", "Mamu-A3*013:01"),
+        ("Mafa-A100101", "Mafa-A1*001:01"),
+        ("Mafa-A100201", "Mafa-A1*002:01"),
+        ("Mafa-A200501", "Mafa-A2*005:01"),
+        ("Mane-A108401", "Mane-A1*084:01"),
+        ("Mane-A100101", "Mane-A1*001:01"),
+        ("Eqca-100101", "Eqca-1*001:01"),
+        ("Mamu-A*10:01:01", "Mamu-A*10:01:01"),
+        ("Eqca-1*60:01:01", "Eqca-1*60:01:01"),
+    ],
+)
+def test_compact_numbered_class_i_loci(raw, expected):
+    # #388. Preserve supplied padding, including the older padded A2 and A3 forms.
+    assert parse(raw).to_string() == expected
+    assert parse(raw, only_class1=True).to_string() == expected
+    assert parse(raw, required_result_types=[Allele]) == parse(expected)
+
+
+def test_reused_names_do_not_override_explicit_current_designations():
+    for raw in ("Mamu-A2*05:05", "Mamu-A2*05:05:01", "Mamu-A2*05:06:01:01", "Patr-C*03:03"):
+        assert parse(raw, use_allele_aliases=True).to_string() == raw
+    assert parse("Mamu-A2:0505").to_string() == "Mamu-A2*05:05"
+    assert parse("Patr-C0303").to_string() == "Patr-C*03:03"
+    assert parse("Patr-C0303", use_allele_aliases=True).to_string() == "Patr-C*03:02:02:01"

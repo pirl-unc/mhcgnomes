@@ -6,6 +6,31 @@ tell an explicit species from an inferred one, and how `species=` and
 `default_species=` differ. Read it before running mhcgnomes over data you did
 not curate yourself.
 
+## Compact and historical Class I names
+
+Version 3.107.3, 28 December 2026.
+
+The default parser preserves the written allele fields. For numbered macaque
+A loci and horse loci, a colon can mark the gene boundary. `Mamu-A2:0501`
+means `Mamu-A2*05:01`. In compact `Eqca-1600101` the five digits after locus
+16 encode `001:01`. Explicit asterisks take precedence.
+
+Use `use_allele_aliases=True` for a source known to use historical names.
+
+```python
+from mhcgnomes import parse
+
+assert parse("BoLA-N:00901").to_string() == "BoLA-N*009:01"
+assert parse("BoLA-N:00901", use_allele_aliases=True).to_string() == "BoLA-1*009:01"
+assert parse("HLA-A9201", use_allele_aliases=True).to_string() == "HLA-A*02:101:01"
+```
+
+For reused labels, check the source accession. [IPD-MHC 3.17.0.0](https://github.com/ANHIG/IPDMHC/blob/23598004a4209aca1526a8036bb1ea6d31f718f4/MHC.xml)
+records `Mamu-A2*05:05` on both NHP01867 and NHP01868. The current
+NHP01867 designation still begins with those two fields. The alias generator
+protects such documented shorter names from historical redirects to other
+families. See [registry identities](registry-identities.md) for accession lookup.
+
 ## Parsing strategy
 
 It is a fool's errand to curate _all_ possible MHC allele names since that list grows daily as the MHC loci of more people (and non-human animals) are sequenced. Instead, MHCgnomes contains an ontology of curated species and genes and then attempts to parse any given string into multiple candidates of the following types:
