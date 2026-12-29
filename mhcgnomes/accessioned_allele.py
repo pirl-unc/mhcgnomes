@@ -28,6 +28,7 @@ VALID_ACCESSION_SOURCES = frozenset(
         "uniprot",
         "genbank",
         "refseq",
+        "ensembl",
         "ena",
         "embl",
         "ddbj",
@@ -43,6 +44,11 @@ UNIPROT_ACCESSION_RE = re.compile(
 
 # NCBI RefSeq accession format (e.g. NP_001234.1, XP_012345678.2, NM_002116.8).
 _REFSEQ_ACCESSION_RE = re.compile(r"^[A-Z]{2}_\d+(?:\.\d+)?$")
+
+# Ensembl vertebrate translation IDs use a species prefix (empty in human),
+# P, eleven digits and an optional version. See
+# https://www.ensembl.org/info/genome/stable_ids/index.html
+_ENSEMBL_PROTEIN_RE = re.compile(r"ENS(?:[A-Z]{3,4})?P[0-9]{11}(?:\.[1-9][0-9]*)?")
 
 # INSDC (GenBank / ENA / EMBL / DDBJ) nucleotide or protein accession format
 # (e.g. U12345, GQ411457.1, AAA12345.1, KAA1234567.1).
@@ -71,6 +77,12 @@ def normalize_accession(source: str, accession: str) -> tuple[str, str] | None:
     if source_norm == "uniprot":
         acc_upper = acc.upper()
         if UNIPROT_ACCESSION_RE.fullmatch(acc_upper):
+            return (source_norm, acc_upper)
+        return None
+
+    if source_norm == "ensembl":
+        acc_upper = acc.upper()
+        if _ENSEMBL_PROTEIN_RE.fullmatch(acc_upper):
             return (source_norm, acc_upper)
         return None
 

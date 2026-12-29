@@ -19,6 +19,15 @@ from mhcgnomes import (
     "raw, expected_species, expected_gene, expected_source, expected_acc, expected_class, expected_str",
     [
         (
+            "H2-K*Ensembl:ensmusp00205064455.1",
+            "Mus musculus",
+            "K",
+            "ensembl",
+            "ENSMUSP00205064455.1",
+            "Ia",
+            "H2-K*ensembl:ENSMUSP00205064455.1",
+        ),
+        (
             "AnasPlatyrhynchos-UAA*uniprot:Q6I7L2",
             "Anas platyrhynchos",
             "UAA",
@@ -496,6 +505,12 @@ def test_class_filters_and_species_policies():
         "HLA-A*refseq:Q6I7L2",
         "HLA-A*genbank:abc",
         "HLA-A*pdb:INVALID",
+        "ensembl:ENSMUSP00205064455.1",
+        "H2-K*ensembl:ENSMUSG00205047450",
+        "H2-K*ensembl:ENSMUST00205100924.1",
+        "H2-K*ensembl:ENSMUSP0020506445",
+        "H2-K*ensembl:ENSMUSP00205064455.0",
+        "H2-K*ensembl:ENSMUSP00205064455.1.extra",
         "HLA-A*uniprot:P04439 class II",
         "HLA-DRA*uniprot:P01903 class I",
         "class I SarcophilusHarrisii*uniprot:G3V1L5 class II",
@@ -514,6 +529,14 @@ def test_invalid_accessioned_identifiers_are_rejected(bad_input):
     assert parse(bad_input, raise_on_error=False) is None
     with pytest.raises(ParseError):
         parse(bad_input, raise_on_error=True)
+
+
+def test_ensembl_protein_without_version_round_trips():
+    allele = parse("H2-classI*ensembl:ENSMUSP00205064455")
+    assert allele.accession == "ENSMUSP00205064455"
+    assert allele.to_string() == "H2-classI*ensembl:ENSMUSP00205064455"
+    assert parse(allele.to_string()) == allele
+    assert parse("H2-K*q").to_string() == "H2-K*q"
 
 
 def test_parse_gene_class_and_dataframe_integration():

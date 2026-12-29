@@ -6,6 +6,18 @@ tell an explicit species from an inferred one, and how `species=` and
 `default_species=` differ. Read it before running mhcgnomes over data you did
 not curate yourself.
 
+## Ensembl protein accessions
+
+Version 3.108.0, 29 December 2026.
+
+Use an explicit MHC prefix and the `ensembl` namespace for a particular
+[Ensembl protein](https://www.ensembl.org/info/genome/stable_ids/index.html).
+For example, `H2-K*ensembl:ENSMUSP00205064455.1` identifies the
+[FVB/NJ H2-K1 translation](https://www.informatics.jax.org/sequence/ENSMUSG00205047450).
+The parser preserves an optional version and rejects gene and transcript
+identifiers in this namespace. The caller supplies the MHC context.
+Parsing validates identifier syntax without querying Ensembl or assigning a haplotype.
+
 ## Compact and historical Class I names
 
 Version 3.107.3, 28 December 2026.
