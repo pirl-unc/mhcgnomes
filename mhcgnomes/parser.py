@@ -1317,6 +1317,27 @@ class Parser:
                 )
                 if longer_exact_gene is None:
                     add_to_candidates(gene_name, self.strip_extra_chars(str_after_gene))
+        # IPD-MHC 3.17.0.0, ELA04963, NHP01865 and NHP01891 (#388, #389).
+        # A2:0501 marks the gene boundary. Treating 2 as a field on A
+        # yields the spurious A*02:0501. Without punctuation, five digits
+        # after a numbered locus encode a three-digit family plus two digits.
+        # Keep candidate ranking for other dialects and explicit * spellings.
+        prefix = species_obj.canonical_mhc_prefix
+        if "*" not in str_after_species and prefix in {"Mamu", "Mafa", "Mane", "Eqca"}:
+            token = str_after_species.casefold()
+            for gene, fields in candidates:
+                locus = gene.name
+                numbered = (
+                    locus.isdigit()
+                    if prefix == "Eqca"
+                    else locus.startswith("A") and locus[1:].isdigit()
+                )
+                if not numbered or not fields.isdigit():
+                    continue
+                if (len(fields) in (4, 5) and token == f"{locus}:{fields}".casefold()) or (
+                    len(fields) == 5 and token == (locus + fields).casefold()
+                ):
+                    return [(gene, fields)]
         return unique(candidates)
 
     def split_by_hyphen_except_gene_names(self, species, str_after_species):

@@ -348,7 +348,17 @@ def resolve_aliases(records, candidates):
     Compatible field extensions choose the most specific target. Rename cycles
     raise ValueError before output is written. All decisions use sorted keys.
     """
-    current = {(r.species, alias_key(r.current)) for r in records}
+    # IPD-MHC 3.17.0.0 uses Mamu-A2*05:05 for both NHP01867 and
+    # NHP01868. The former still has this two-field name. Discarding
+    # its field extension before collision detection would redirect it
+    # to the latter's *05:06:01:01 (#389).
+    current = set()
+    for record in records:
+        name = alias_key(record.current)
+        current.add((record.species, name))
+        for old in record.previous:
+            if name.startswith(alias_key(old) + ":"):
+                current.add((record.species, alias_key(old)))
     groups = defaultdict(list)
     counts = defaultdict(Counter)
     rejected = []
