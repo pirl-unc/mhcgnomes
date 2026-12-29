@@ -18,6 +18,7 @@ from collections.abc import Iterable, Mapping, Sequence
 
 from .accessioned_allele import (
     UNIPROT_ACCESSION_RE,
+    VALID_ACCESSION_SOURCES,
     AccessionedAllele,
     normalize_accession,
 )
@@ -111,12 +112,13 @@ _BARE_UNIPROT_ACCESSION_RE = UNIPROT_ACCESSION_RE
 #   Species-classI*<db>:<acc>         (canonical gene-less form with known class)
 #   Species-<db>:<acc> [class I|II]   (canonical gene-less form when class is None)
 #   Species*<db>:<acc> [class I|II]   (legacy gene-less alias)
+_ACCESSION_NAMESPACES = "|".join(sorted(VALID_ACCESSION_SOURCES))
 _ACCESSIONED_ALLELE_MARKER_RE = re.compile(
-    r"[-*](uniprot|genbank|refseq|ena|embl|ddbj|pdb):([^\s*/]+)",
+    rf"[-*]({_ACCESSION_NAMESPACES}):([^\s*/]+)",
     re.IGNORECASE,
 )
 _BARE_NAMESPACED_ACCESSION_RE = re.compile(
-    r"^(?:uniprot|genbank|refseq|ena|embl|ddbj|pdb):",
+    rf"^(?:{_ACCESSION_NAMESPACES}):",
     re.IGNORECASE,
 )
 _ACCESSION_CLASS_SLOT_RE = re.compile(
